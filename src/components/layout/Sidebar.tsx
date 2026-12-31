@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { LayoutDashboard, Building2, Users, Shield, BookOpen, ScrollText, Network, FileKey, Package, Bot } from "lucide-react";
+import { LayoutDashboard, Building2, Users, Shield, BookOpen, ScrollText, Network, FileKey, Package, Bot, ShieldAlert } from "lucide-react";
 
 import {
     Sidebar,
@@ -31,6 +31,7 @@ const protectedNavigation = [
     { name: "Products", href: "/dashboard/products", icon: Package, permission: "can_create_products" },
     { name: "Tenants", href: "/dashboard/tenants", icon: Building2, permission: "can_create_tenants" },
     { name: "Users", href: "/dashboard/users", icon: Users, permission: "can_create_users" },
+    { name: "Rate Limiting", href: "/dashboard/rate-limits", icon: ShieldAlert, permission: "can_view_rate-limits" },
     { name: "Role Permissions", href: "/dashboard/access-management/role-permissions", icon: Shield, permission: "can_view-roles_permissions" },
     { name: "Permission Rules", href: "/dashboard/access-management/rules", icon: FileKey, permission: "can_create_tenants" },
     { name: "Company Info", href: "/dashboard/company-info", icon: Building2, permission: "can_update_user-tenants" },
