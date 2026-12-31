@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useAvailableRules, useDeleteRule, PermissionRule, ScopeType } from "@/hooks/usePermissions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Loader2, Plus, Search, Pencil, Trash2, Copy } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { FileKey, Loader2, Plus, Search, Pencil, Trash2, Copy } from "lucide-react";
 import { RuleFormModal } from "./components/RuleForm";
 import {
     AlertDialog,
@@ -17,6 +18,7 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { AnimatedNumber, Reveal } from "@/components/motion";
 
 export default function PermissionRulesPage() {
     const [searchTerm, setSearchTerm] = useState("");
@@ -87,21 +89,23 @@ export default function PermissionRulesPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <Reveal y={10} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <p className="text-zinc-500 mt-1">
+                    <h2 className="text-xl font-semibold tracking-tight">Permission Rules</h2>
+                    <p className="text-muted-foreground mt-1 text-sm">
                         Create and manage permission rules that can be assigned to roles.
                     </p>
                 </div>
                 <Button onClick={() => setIsModalOpen(true)}>
-                    <Plus className="mr-2 h-4 w-4" />
+                    <Plus className="h-4 w-4" />
                     Add Rule
                 </Button>
-            </div>
+            </Reveal>
 
-            <div data-glass="filters" className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+            <Reveal y={10} delay={0.04}>
+            <div data-glass="filters" className="glass-subtle flex flex-col sm:flex-row gap-4 items-start sm:items-center rounded-2xl border p-3">
                 <div className="relative flex-1 max-w-sm">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-zinc-500" />
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         placeholder="Search rules..."
                         className="pl-9"
@@ -131,7 +135,7 @@ export default function PermissionRulesPage() {
                     >
                         Custom
                     </Button>
-                    <span className="border-l border-zinc-300 dark:border-zinc-600 mx-2" />
+                    <span className="border-l border-border mx-2" />
                     <Button
                         variant={scopeFilter === "all" ? "default" : "outline"}
                         size="sm"
@@ -161,21 +165,50 @@ export default function PermissionRulesPage() {
                         Group
                     </Button>
                 </div>
+                <span className="glass-pill ml-auto inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">
+                    <AnimatedNumber
+                        value={filteredRules.length}
+                        ariaLabel={`${filteredRules.length} permission rules`}
+                    />
+                    <span>rules</span>
+                </span>
             </div>
+            </Reveal>
 
-            <div data-glass="table-panel" className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg shadow-sm w-full divide-y divide-zinc-200 dark:divide-zinc-800">
+            <Reveal y={12} delay={0.08}>
+            <div data-glass="table-panel" className="glass-surface rounded-2xl border shadow-sm w-full divide-y divide-border">
                 {isLoading ? (
-                    <div className="p-12 flex items-center justify-center">
-                        <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
+                    <div className="space-y-4 p-6">
+                        {Array.from({ length: 6 }).map((_, index) => (
+                            <div key={index} className="flex items-center gap-4">
+                                <Skeleton className="h-4 w-1/5" />
+                                <Skeleton className="h-4 w-1/5" />
+                                <Skeleton className="h-4 flex-1" />
+                                <Skeleton className="h-6 w-16 rounded-full" />
+                                <Skeleton className="h-6 w-16 rounded-full" />
+                            </div>
+                        ))}
                     </div>
                 ) : isError ? (
                     <div className="p-12 text-center text-red-500">Failed to load permission rules.</div>
                 ) : filteredRules.length === 0 ? (
-                    <div className="p-12 text-center text-zinc-500">No permission rules found.</div>
+                    <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+                        <span className="glass-pill flex size-12 items-center justify-center rounded-2xl border text-muted-foreground">
+                            <FileKey className="h-6 w-6" />
+                        </span>
+                        <div className="space-y-1">
+                            <p className="font-medium text-foreground">No permission rules found.</p>
+                            <p className="text-sm text-muted-foreground">Adjust your filters or create a new custom rule.</p>
+                        </div>
+                        <Button variant="outline" size="sm" onClick={() => setIsModalOpen(true)}>
+                            <Plus className="h-4 w-4" />
+                            Add Rule
+                        </Button>
+                    </div>
                 ) : (
                     <div className="w-full overflow-auto">
                         <table data-glass="table" className="w-full text-sm text-left">
-                            <thead className="text-xs text-zinc-500 bg-zinc-50/50 dark:bg-zinc-900/50 uppercase border-b border-zinc-200 dark:border-zinc-800">
+                            <thead className="text-xs text-muted-foreground glass-subtle uppercase border-b border-border">
                                 <tr>
                                     <th className="px-6 py-4 font-medium">Resource</th>
                                     <th className="px-6 py-4 font-medium">Action</th>
@@ -185,28 +218,28 @@ export default function PermissionRulesPage() {
                                     <th className="px-6 py-4 font-medium text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                            <tbody className="divide-y divide-border">
                                 {filteredRules.map((rule) => (
                                     <tr
                                         key={rule.id}
-                                        className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors"
+                                        className="hover:bg-accent/40 transition-colors"
                                     >
                                         <td className="px-6 py-4">
                                             <div className="flex flex-col">
-                                                <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                                                <span className="font-medium text-foreground">
                                                     {rule.resource_label}
                                                 </span>
-                                                <span className="text-xs text-zinc-500 font-mono">
+                                                <span className="text-xs text-muted-foreground font-mono">
                                                     {rule.resource}
                                                 </span>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="flex flex-col">
-                                                <span className="text-zinc-900 dark:text-zinc-100">
+                                                <span className="text-foreground">
                                                     {rule.action_label}
                                                 </span>
-                                                <span className="text-xs text-zinc-500 font-mono">
+                                                <span className="text-xs text-muted-foreground font-mono">
                                                     {rule.action}
                                                 </span>
                                             </div>
@@ -217,12 +250,12 @@ export default function PermissionRulesPage() {
                                                     <Badge variant="outline" className="font-mono text-xs">
                                                         {rule.method}
                                                     </Badge>
-                                                    <span className="text-zinc-500 font-mono text-xs">
+                                                    <span className="text-muted-foreground font-mono text-xs">
                                                         {rule.path}
                                                     </span>
                                                 </div>
                                             ) : (
-                                                <span className="text-zinc-400 text-xs">Frontend only</span>
+                                                <span className="text-muted-foreground/80 text-xs">Frontend only</span>
                                             )}
                                         </td>
                                         <td className="px-6 py-4">
@@ -237,16 +270,16 @@ export default function PermissionRulesPage() {
                                                     }
                                                     className={
                                                         rule.scope_type === "self"
-                                                            ? "bg-blue-100 text-blue-700 hover:bg-blue-100"
+                                                            ? "bg-primary/10 text-primary hover:bg-primary/10"
                                                             : rule.scope_type === "group"
-                                                            ? "border-purple-300 text-purple-700"
+                                                            ? "border-indigo-300 text-indigo-700 dark:border-indigo-500/30 dark:text-indigo-300"
                                                             : ""
                                                     }
                                                 >
                                                     {rule.scope_type || "none"}
                                                 </Badge>
                                                 {rule.filter_field && (
-                                                    <span className="text-xs text-zinc-500" title={`Filter by ${rule.filter_field}`}>
+                                                    <span className="text-xs text-muted-foreground" title={`Filter by ${rule.filter_field}`}>
                                                         ({rule.filter_field})
                                                     </span>
                                                 )}
@@ -292,6 +325,7 @@ export default function PermissionRulesPage() {
                     </div>
                 )}
             </div>
+            </Reveal>
 
             <RuleFormModal
                 open={isModalOpen}

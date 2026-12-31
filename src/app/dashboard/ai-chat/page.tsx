@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiClient } from "@/lib/api-client";
 import { toast } from "sonner";
+import { PageHeader, Reveal, Stagger, StaggerItem } from "@/components/motion";
 
 interface ChatMessage {
     role: "user" | "assistant";
@@ -94,45 +95,46 @@ export default function AIChatPage() {
 
     return (
         <div className="flex flex-col h-[calc(100vh-140px)]">
-            <div className="flex items-center justify-between mb-4">
-                <div>
-                    <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-                        <Sparkles className="h-8 w-8 text-primary" />
-                        AI Assistant
-                    </h2>
-                    <p className="text-muted-foreground mt-2">
-                        Ask natural language questions about your CRM data.
-                    </p>
-                </div>
-                {messages.length > 0 && (
-                    <Button variant="outline" size="sm" onClick={handleClear} className="text-red-500 hover:text-red-600 hover:bg-red-50">
-                        <Trash2 className="h-4 w-4 mr-2" />
-                        Clear Chat
-                    </Button>
-                )}
-            </div>
+            <PageHeader
+                icon={Sparkles}
+                title="AI Assistant"
+                description="Ask natural language questions about your CRM data."
+                className="mb-4"
+                actions={
+                    messages.length > 0 ? (
+                        <Button variant="outline" size="sm" onClick={handleClear} className="text-red-500 hover:text-red-600 hover:bg-red-50">
+                            <Trash2 className="h-4 w-4" />
+                            Clear Chat
+                        </Button>
+                    ) : undefined
+                }
+            />
 
-            <Card className="flex-1 flex flex-col overflow-hidden bg-background/50 border-border/50 backdrop-blur-sm relative">
+            <Card className="flex-1 flex flex-col overflow-hidden relative">
                 {messages.length === 0 ? (
-                    <div className="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-4">
-                        <div className="h-16 w-16 bg-primary/10 rounded-full flex items-center justify-center">
+                    <Reveal y={10} className="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-4">
+                        <div className="h-16 w-16 glass-pill rounded-full flex items-center justify-center">
                             <Bot className="h-8 w-8 text-primary" />
                         </div>
                         <h3 className="text-xl font-semibold">How can I help you today?</h3>
                         <p className="text-muted-foreground max-w-sm">
                             Ask me about your sales, recent appointments, active leads, or any other metrics tracked in the CRM.
                         </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-sm w-full max-w-2xl">
-                            <Button variant="outline" className="h-auto whitespace-normal p-4 justify-start text-left" onClick={() => setInput("What's the sales this month?")}>
-                                What's the sales this month?
-                            </Button>
-                            <Button variant="outline" className="h-auto whitespace-normal p-4 justify-start text-left" onClick={() => setInput("How many appointments were booked recently?")}>
-                                How many appointments were booked recently?
-                            </Button>
-                        </div>
-                    </div>
+                        <Stagger stagger={0.06} className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-sm w-full max-w-2xl">
+                            <StaggerItem>
+                                <Button variant="outline" className="h-auto w-full whitespace-normal p-4 justify-start text-left" onClick={() => setInput("What's the sales this month?")}>
+                                    What's the sales this month?
+                                </Button>
+                            </StaggerItem>
+                            <StaggerItem>
+                                <Button variant="outline" className="h-auto w-full whitespace-normal p-4 justify-start text-left" onClick={() => setInput("How many appointments were booked recently?")}>
+                                    How many appointments were booked recently?
+                                </Button>
+                            </StaggerItem>
+                        </Stagger>
+                    </Reveal>
                 ) : (
-                    <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+                    <Reveal y={10} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
                         {messages.map((msg, idx) => (
                             <div key={idx} className={`flex gap-4 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                                 {msg.role === "assistant" && (
@@ -166,10 +168,10 @@ export default function AIChatPage() {
                             </div>
                         )}
                         <div ref={messagesEndRef} />
-                    </div>
+                    </Reveal>
                 )}
                 
-                <div data-glass="toolbar" className="p-4 bg-background border-t border-border">
+                <div data-glass="toolbar" className="glass-subtle p-4 border-t border-border">
                     <form onSubmit={handleSubmit} className="flex gap-3 max-w-4xl mx-auto relative">
                         <Input
                             placeholder="Ask anything about your data..."

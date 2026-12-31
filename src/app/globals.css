@@ -80,6 +80,15 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* Motion tokens — single source of truth for easing and durations. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --duration-micro: 140ms;
+  --duration-fast: 180ms;
+  --duration-enter: 420ms;
+  --duration-page: 600ms;
 }
 
 .dark {
@@ -136,6 +145,14 @@
   --glass-border-subtle: oklch(1 0 0 / 0.2);
   --glass-shadow: 0 8px 32px 0 oklch(0 0 0 / 0.08);
   --glass-highlight: oklch(1 0 0 / 0.15);
+  --glass-bg-strong: oklch(1 0 0 / 0.78);
+  --glass-border-strong: oklch(1 0 0 / 0.5);
+  --glass-highlight-strong: oklch(1 0 0 / 0.4);
+  --glass-blur-panel: 24px;
+  --glass-blur-card: 18px;
+  --glass-blur-subtle: 10px;
+  --glass-spot: oklch(0.62 0.18 250 / 0.1);
+  --glass-spot-dark: oklch(0.72 0.14 250 / 0.12);
 }
 
 .glass.dark {
@@ -145,6 +162,14 @@
   --glass-border-subtle: oklch(1 0 0 / 0.08);
   --glass-shadow: 0 8px 32px 0 oklch(0 0 0 / 0.4);
   --glass-highlight: oklch(1 0 0 / 0.05);
+  --glass-bg-strong: oklch(0.18 0 0 / 0.72);
+  --glass-border-strong: oklch(1 0 0 / 0.22);
+  --glass-highlight-strong: oklch(1 0 0 / 0.08);
+  --glass-blur-panel: 24px;
+  --glass-blur-card: 18px;
+  --glass-blur-subtle: 10px;
+  --glass-spot: oklch(0.72 0.14 250 / 0.12);
+  --glass-spot-dark: oklch(0.72 0.14 250 / 0.12);
 }
 
 /* Generic glass element */
@@ -203,4 +228,313 @@
     border-color 300ms ease,
     box-shadow 300ms ease,
     backdrop-filter 300ms ease;
+}
+
+/* ============================================
+   GLASS TIERS (globals.css contract)
+   Each tier has a solid fallback when Glass Mode
+   is off and a layered glass surface under html.glass.
+   ============================================ */
+
+/* --- Fallbacks (Glass Mode off / no html.glass) --- */
+.glass-surface {
+  background: var(--card);
+  border-color: var(--border);
+}
+
+.glass-card {
+  background: var(--card);
+  border-color: var(--border);
+}
+
+.glass-panel {
+  background: var(--popover);
+  border-color: var(--border);
+}
+
+.glass-subtle {
+  background: color-mix(in oklab, var(--muted) 45%, transparent);
+}
+
+.glass-pill {
+  background: var(--secondary);
+  border-color: var(--border);
+}
+
+/* --- Glass Mode on (html.glass) --- */
+.glass .glass-panel {
+  background: linear-gradient(
+    135deg,
+    var(--glass-bg) 0%,
+    var(--glass-bg-subtle) 100%
+  );
+  border-color: var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur-panel)) saturate(150%);
+  backdrop-filter: blur(var(--glass-blur-panel)) saturate(150%);
+}
+
+.glass .glass-card {
+  background: linear-gradient(
+    160deg,
+    var(--glass-bg) 0%,
+    var(--glass-bg-subtle) 100%
+  );
+  border-color: var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+  -webkit-backdrop-filter: blur(var(--glass-blur-card)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur-card)) saturate(140%);
+}
+
+/* Adaptive surface: solid var(--card) when off, glass gradient when on. */
+.glass .glass-surface {
+  background: linear-gradient(
+    160deg,
+    var(--glass-bg) 0%,
+    var(--glass-bg-subtle) 100%
+  );
+  border-color: var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+  -webkit-backdrop-filter: blur(var(--glass-blur-card)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur-card)) saturate(140%);
+}
+
+.glass .glass-subtle {
+  background: var(--glass-bg-subtle);
+  border-color: var(--glass-border-subtle);
+  -webkit-backdrop-filter: blur(var(--glass-blur-subtle)) saturate(130%);
+  backdrop-filter: blur(var(--glass-blur-subtle)) saturate(130%);
+}
+
+.glass .glass-pill {
+  background: linear-gradient(
+    180deg,
+    var(--glass-bg) 0%,
+    var(--glass-bg-subtle) 100%
+  );
+  border-color: var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+}
+
+/* Optional diagonal specular overlay (pointer-events: none). */
+.glass-sheen {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.glass-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    oklch(1 0 0 / 0.18) 0%,
+    transparent 38%,
+    transparent 62%,
+    oklch(1 0 0 / 0.06) 100%
+  );
+}
+
+.dark .glass-sheen::before {
+  background: linear-gradient(
+    135deg,
+    oklch(1 0 0 / 0.08) 0%,
+    transparent 40%,
+    transparent 60%,
+    oklch(1 0 0 / 0.03) 100%
+  );
+}
+
+/* Pointer-tracked radial highlight driven by --spot-x / --spot-y. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    var(--glass-spot),
+    transparent 68%
+  );
+  transition: opacity 320ms var(--ease-out-quint);
+}
+
+.spotlight:hover::after,
+.spotlight:focus-within::after {
+  opacity: 1;
+}
+
+.dark .spotlight::after {
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    var(--glass-spot-dark),
+    transparent 68%
+  );
+}
+
+/* Tooltip keeps its inverted contrast; glass adds edge + blur only. */
+.glass .glass-tooltip {
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur-subtle)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur-subtle)) saturate(140%);
+  box-shadow: 0 8px 24px oklch(0 0 0 / 0.18);
+}
+
+/* Separator fades at its ends instead of a hard line. */
+.glass-separator[data-orientation="horizontal"] {
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+}
+
+.glass-separator[data-orientation="vertical"] {
+  background: linear-gradient(180deg, transparent, var(--border), transparent);
+}
+
+/* Skeleton shimmer. */
+.glass-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--muted) 70%, transparent);
+}
+
+.glass-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--foreground) 6%, transparent),
+    transparent
+  );
+  animation: glass-shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes glass-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ============================================
+   AMBIENT BACKGROUND
+   Slow blue / indigo / emerald blobs (existing tone).
+   ============================================ */
+.ambient-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(140px);
+  will-change: transform;
+  animation: ambient-drift 28s ease-in-out infinite alternate;
+}
+
+.ambient-blob-blue {
+  top: -15%;
+  left: -10%;
+  width: 55%;
+  height: 55%;
+  background: rgb(59 130 246 / 0.04);
+  animation-duration: 28s;
+}
+
+.ambient-blob-indigo {
+  top: 30%;
+  right: -10%;
+  width: 45%;
+  height: 45%;
+  background: rgb(99 102 241 / 0.04);
+  animation-duration: 34s;
+  animation-delay: -8s;
+}
+
+.ambient-blob-emerald {
+  bottom: -10%;
+  left: 20%;
+  width: 50%;
+  height: 40%;
+  background: rgb(16 185 129 / 0.03);
+  animation-duration: 30s;
+  animation-delay: -16s;
+}
+
+.dark .ambient-blob-blue {
+  background: rgb(59 130 246 / 0.06);
+}
+
+.dark .ambient-blob-indigo {
+  background: rgb(99 102 241 / 0.06);
+}
+
+.dark .ambient-blob-emerald {
+  background: rgb(16 185 129 / 0.05);
+}
+
+@keyframes ambient-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, 4%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-2%, 2%, 0) scale(0.98);
+  }
+}
+
+/* ============================================
+   REDUCED MOTION
+   Disable non-essential animation / transitions.
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ambient-blob {
+    animation: none !important;
+  }
+
+  .glass-skeleton::after {
+    animation: none !important;
+    opacity: 0;
+  }
+
+  .spotlight::after {
+    transition: none !important;
+  }
 }

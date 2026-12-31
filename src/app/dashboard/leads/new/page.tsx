@@ -10,12 +10,13 @@ import { useUsers } from "@/hooks/useUsers";
 import { usePermissions } from "@/context/PermissionsContext";
 import { LeadSchema, Lead } from "@/lib/schemas";
 import { z } from "zod";
-import { ArrowLeft, Loader2, Save } from "lucide-react";
+import { ArrowLeft, Loader2, Save, UserPlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import {
     Form,
     FormControl,
@@ -140,20 +141,23 @@ export default function NewLeadPage() {
 
     return (
         <div className="space-y-6 max-w-4xl mx-auto">
-            <div className="flex items-center gap-4">
-                <Button variant="outline" size="icon" asChild>
-                    <Link href="/dashboard/leads">
-                        <ArrowLeft className="h-4 w-4" />
-                    </Link>
-                </Button>
-                <div>
-                    <h2 className="text-2xl font-bold tracking-tight">Add New Lead</h2>
-                    <p className="text-zinc-500">Create a new lead profile in the CRM.</p>
-                </div>
-            </div>
+            <PageHeader
+                icon={UserPlus}
+                title="Add New Lead"
+                description="Create a new lead profile in the CRM."
+                actions={
+                    <Button variant="outline" size="icon" asChild>
+                        <Link href="/dashboard/leads" aria-label="Back to leads">
+                            <ArrowLeft className="h-4 w-4" />
+                        </Link>
+                    </Button>
+                }
+            />
 
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <Stagger className="space-y-6" stagger={0.06}>
+                    <StaggerItem>
                     <Card>
                         <CardHeader>
                             <CardTitle>Personal Information</CardTitle>
@@ -216,7 +220,9 @@ export default function NewLeadPage() {
                             </div>
                         </CardContent>
                     </Card>
+                    </StaggerItem>
 
+                    <StaggerItem>
                     <Card>
                         <CardHeader>
                             <CardTitle>Professional & Pipeline Details</CardTitle>
@@ -342,7 +348,9 @@ export default function NewLeadPage() {
                             </div>
                         </CardContent>
                     </Card>
+                    </StaggerItem>
 
+                    <StaggerItem>
                     <Card>
                         <CardHeader>
                             <CardTitle>Address</CardTitle>
@@ -431,7 +439,9 @@ export default function NewLeadPage() {
                             </div>
                         </CardContent>
                     </Card>
+                    </StaggerItem>
 
+                    <StaggerItem>
                     <Card>
                         <CardHeader>
                             <CardTitle>Initial Notes</CardTitle>
@@ -457,8 +467,10 @@ export default function NewLeadPage() {
                             />
                         </CardContent>
                     </Card>
+                    </StaggerItem>
+                    </Stagger>
 
-                    <div className="flex justify-end gap-4">
+                    <Reveal delay={0.05} className="flex justify-end gap-4">
                         <Button type="button" variant="outline" asChild disabled={isPending}>
                             <Link href="/dashboard/leads">Cancel</Link>
                         </Button>
@@ -475,7 +487,7 @@ export default function NewLeadPage() {
                                 </>
                             )}
                         </Button>
-                    </div>
+                    </Reveal>
                 </form>
             </Form>
         </div>

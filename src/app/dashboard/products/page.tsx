@@ -5,10 +5,11 @@ import { useSession } from "next-auth/react";
 import { useProducts, useDeleteProduct } from "@/hooks/useProducts";
 import { Product } from "@/lib/schemas";
 import { formatCurrency } from "@/lib/utils";
-import { Plus, Search, MoreHorizontal, Pencil, Trash2, Loader2 } from "lucide-react";
+import { Package, Plus, Search, MoreHorizontal, Pencil, Trash2, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
     Table,
     TableBody,
@@ -35,6 +36,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 import { ProductFormModal } from "./components/ProductForm";
+import { AnimatedNumber, PageHeader, Reveal } from "@/components/motion";
 
 export default function ProductsPage() {
     const { data: session } = useSession();
@@ -84,35 +86,57 @@ export default function ProductsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h2 className="text-2xl font-bold tracking-tight">Products</h2>
-                    <p className="text-zinc-500">Manage your products and services for invoicing.</p>
-                </div>
-                <Button onClick={handleCreateNew}>
-                    <Plus className="mr-2 h-4 w-4" /> Add Product
-                </Button>
-            </div>
+            <PageHeader
+                icon={Package}
+                title="Products"
+                description="Manage your products and services for invoicing."
+                actions={
+                    <Button onClick={handleCreateNew}>
+                        <Plus className="h-4 w-4" /> Add Product
+                    </Button>
+                }
+            />
 
-            <div data-glass="table-panel" className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg shadow-sm">
-                <div data-glass="toolbar" className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+            <Reveal y={12} delay={0.05}>
+            <div data-glass="table-panel" className="glass-surface rounded-2xl border shadow-sm">
+                <div data-glass="toolbar" className="glass-subtle p-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
                     <div className="relative w-full max-w-sm">
-                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-zinc-500" />
+                        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             placeholder="Filter products (UI Only)..."
                             className="pl-9"
                         />
                     </div>
+                    <span className="glass-pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">
+                        <AnimatedNumber
+                            value={data?.total ?? products.length}
+                            ariaLabel={`${data?.total ?? products.length} products`}
+                        />
+                        <span>products</span>
+                    </span>
                 </div>
 
                 {isLoading ? (
-                    <div className="flex justify-center items-center h-48">
-                        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
+                    <div className="space-y-4 p-4">
+                        {Array.from({ length: 5 }).map((_, index) => (
+                            <div key={index} className="flex items-center gap-4">
+                                <Skeleton className="h-4 w-1/4" />
+                                <Skeleton className="h-4 flex-1" />
+                                <Skeleton className="h-4 w-20" />
+                                <Skeleton className="h-4 w-24" />
+                            </div>
+                        ))}
                     </div>
                 ) : products.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-48 text-zinc-500">
-                        <p>No products found.</p>
-                        <Button variant="link" onClick={handleCreateNew}>Create the first one</Button>
+                    <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+                        <span className="glass-pill flex size-12 items-center justify-center rounded-2xl border text-muted-foreground">
+                            <Package className="h-6 w-6" />
+                        </span>
+                        <div className="space-y-1">
+                            <p className="font-medium text-foreground">No products found.</p>
+                            <p className="text-sm text-muted-foreground">Create your first product to start invoicing.</p>
+                        </div>
+                        <Button variant="outline" size="sm" onClick={handleCreateNew}>Create the first one</Button>
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
@@ -130,9 +154,9 @@ export default function ProductsPage() {
                                 {products.map((product) => (
                                     <TableRow key={product.id}>
                                         <TableCell className="font-medium">{product.name}</TableCell>
-                                        <TableCell className="text-zinc-500">{product.description || "-"}</TableCell>
+                                        <TableCell className="text-muted-foreground">{product.description || "-"}</TableCell>
                                         <TableCell className="font-medium">{formatPrice(product.price)}</TableCell>
-                                        <TableCell className="text-zinc-500">
+                                        <TableCell className="text-muted-foreground">
                                             {new Date(product.created_at).toLocaleDateString()}
                                         </TableCell>
                                         <TableCell>
@@ -165,6 +189,7 @@ export default function ProductsPage() {
                     </div>
                 )}
             </div>
+            </Reveal>
 
             {/* Modals */}
             <ProductFormModal

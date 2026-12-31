@@ -2,7 +2,7 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateLeadAppointment } from "@/hooks/useLeads";
-import { Loader2 } from "lucide-react";
+import { CalendarDays, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -95,7 +95,10 @@ export function AddAppointmentModal({ leadId, open, onOpenChange }: AddAppointme
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
-                    <DialogTitle>Schedule Appointment</DialogTitle>
+                    <DialogTitle className="flex items-center gap-2">
+                        <CalendarDays className="h-4 w-4 text-primary" aria-hidden="true" />
+                        Schedule Appointment
+                    </DialogTitle>
                     <DialogDescription>
                         Create a new appointment or follow-up task for this lead.
                     </DialogDescription>
@@ -187,7 +190,7 @@ export function AddAppointmentModal({ leadId, open, onOpenChange }: AddAppointme
                             )}
                         />
 
-                        <div className="flex justify-end gap-3 pt-4">
+                        <div className="flex justify-end gap-3 border-t pt-4">
                             <Button
                                 type="button"
                                 variant="outline"

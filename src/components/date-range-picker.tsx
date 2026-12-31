@@ -127,11 +127,13 @@ export function DateRangePicker({
     to: endDate,
   }
 
+  const formattedRange = formatDateRange()
+
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
       {showFieldSelector && onDateFieldChange && startDate && endDate && (
         <Select value={dateField} onValueChange={(value) => onDateFieldChange(value as DateField)}>
-          <SelectTrigger size="sm" className="w-[140px]">
+          <SelectTrigger size="sm" className="w-[140px]" aria-label="Date field">
             <SelectValue placeholder="Select field" />
           </SelectTrigger>
           <SelectContent>
@@ -151,62 +153,96 @@ export function DateRangePicker({
             size="sm"
             className={cn(
               "min-w-[200px] justify-start text-left font-normal",
-              !startDate && !endDate && "text-muted-foreground"
+              !startDate && !endDate && "glass-subtle text-muted-foreground"
             )}
+            aria-label={formattedRange ? `Date range: ${formattedRange}` : placeholder}
           >
-            <CalendarIcon className="mr-2 h-4 w-4" />
-            {formatDateRange() || placeholder}
+            <CalendarIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {formattedRange || placeholder}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
-          <div className="flex flex-col gap-2 p-3 pb-0">
-            <div className="flex gap-2">
+        <PopoverContent
+          className="w-auto overflow-hidden p-0"
+          align="start"
+          sideOffset={8}
+          aria-label="Choose date range"
+        >
+          <div className="flex flex-col">
+            <div
+              role="group"
+              aria-label="Quick date ranges"
+              className="glass-subtle flex items-center gap-2 border-b p-3"
+            >
               <Button
+                type="button"
                 variant={activePreset === 'today' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => handlePresetClick('today')}
-                className="flex-1"
+                aria-pressed={activePreset === 'today'}
+                className={cn(
+                  "flex-1 rounded-full hover:shadow-sm",
+                  activePreset !== 'today' && "glass-pill"
+                )}
               >
                 Today
               </Button>
               <Button
+                type="button"
                 variant={activePreset === 'last7' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => handlePresetClick('last7')}
-                className="flex-1"
+                aria-pressed={activePreset === 'last7'}
+                className={cn(
+                  "flex-1 rounded-full hover:shadow-sm",
+                  activePreset !== 'last7' && "glass-pill"
+                )}
               >
                 7 Days
               </Button>
               <Button
+                type="button"
                 variant={activePreset === 'last30' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => handlePresetClick('last30')}
-                className="flex-1"
+                aria-pressed={activePreset === 'last30'}
+                className={cn(
+                  "flex-1 rounded-full hover:shadow-sm",
+                  activePreset !== 'last30' && "glass-pill"
+                )}
               >
                 30 Days
               </Button>
             </div>
+            <Calendar
+              mode="range"
+              selected={dateRange}
+              onSelect={handleDateRangeSelect}
+              numberOfMonths={2}
+              className="rounded-none border-0 bg-transparent"
+            />
+            {(startDate || endDate) && (
+              <div className="flex items-center justify-between gap-3 border-t p-3">
+                {formattedRange ? (
+                  <span className="text-muted-foreground text-xs font-medium tabular-nums">
+                    {formattedRange}
+                  </span>
+                ) : (
+                  <span aria-hidden="true" />
+                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleClear}
+                  aria-label="Clear date range"
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <XIcon className="h-3 w-3" aria-hidden="true" />
+                  Clear
+                </Button>
+              </div>
+            )}
           </div>
-          <Calendar
-            mode="range"
-            selected={dateRange}
-            onSelect={handleDateRangeSelect}
-            numberOfMonths={2}
-            className="rounded-md border"
-          />
-          {(startDate || endDate) && (
-            <div className="flex justify-end p-3 pt-0">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleClear}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <XIcon className="mr-1 h-3 w-3" />
-                Clear
-              </Button>
-            </div>
-          )}
         </PopoverContent>
       </Popover>
     </div>

@@ -1,6 +1,8 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
+import { useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -32,6 +34,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AnimatedNumber, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import {
   DashboardMetric,
   DashboardRole,
@@ -100,6 +103,11 @@ const supportingMetricKeys: Record<DashboardRole, string[]> = {
 };
 
 const numberFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+
+/** Keep long lists from cascading for seconds: total spread is capped. */
+function staggerFor(count: number, preferred = 0.06, max = 0.4) {
+  return count > 1 ? Math.min(preferred, max / (count - 1)) : preferred;
+}
 
 function cardClassName(className?: string) {
   return `dashboard-card card-glass p-0 gap-0 ${className ?? ""}`.trim();
@@ -183,7 +191,8 @@ export function DashboardHeader({
   });
 
   return (
-    <section className="dashboard-hero" data-glass="dashboard-hero">
+    <Reveal y={10} once>
+      <section className="dashboard-hero" data-glass="dashboard-hero">
       <div className="dashboard-hero-copy">
         <div className="flex flex-wrap items-center gap-2">
           <p className="dashboard-eyebrow">{dashboardRoleLabel(summary.role)}</p>
@@ -228,7 +237,8 @@ export function DashboardHeader({
           </Button>
         ) : null}
       </div>
-    </section>
+      </section>
+    </Reveal>
   );
 }
 
@@ -247,31 +257,63 @@ function MetricDelta({ metric }: { metric: DashboardMetric }) {
   );
 }
 
-export function HeadlineMetrics({ summary }: { summary: DashboardSummary }) {
+function AnimatedMetricValue({
+  metric,
+  currency,
+  duration = 0.8,
+}: {
+  metric: DashboardMetric | undefined;
+  currency?: string;
+  duration?: number;
+}) {
+  if (!metric) {
+    return <span className="tabular-nums">—</span>;
+  }
+
+  const formatted = formatDashboardMetric(metric, currency);
   return (
-    <section className="dashboard-headline-grid" aria-label="Headline metrics">
-      {headlineKeys[summary.role].map((key) => {
-        const metric = summary.metrics[key];
-        const meta = metricMeta[key];
-        if (!metric || !meta) return null;
-        const Icon = meta.icon;
-        return (
-          <Card key={key} data-glass="dashboard-metric" className={cardClassName("dashboard-metric-card")}>
-            <div className={`dashboard-metric-orb dashboard-metric-orb-${meta.tone}`} aria-hidden="true" />
-            <CardHeader className="dashboard-metric-header">
-              <div>
-                <CardTitle>{meta.label}</CardTitle>
-                <CardDescription>{meta.helper}</CardDescription>
-              </div>
-              <span className={`dashboard-metric-icon dashboard-metric-icon-${meta.tone}`}><Icon /></span>
-            </CardHeader>
-            <CardContent className="dashboard-metric-content">
-              <div className="dashboard-metric-value" data-format={metric.format} title={formatDashboardMetric(metric, summary.currency)}>{formatDashboardMetric(metric, summary.currency)}</div>
-              <MetricDelta metric={metric} />
-            </CardContent>
-          </Card>
-        );
-      })}
+    <AnimatedNumber
+      value={metric.value}
+      format={(value) => formatDashboardMetric({ ...metric, value }, currency)}
+      ariaLabel={formatted}
+      duration={duration}
+    />
+  );
+}
+
+export function HeadlineMetrics({ summary }: { summary: DashboardSummary }) {
+  const keys = headlineKeys[summary.role];
+  return (
+    <section aria-label="Headline metrics">
+      <Stagger className="dashboard-headline-grid" stagger={staggerFor(keys.length)} once>
+        {keys.map((key) => {
+          const metric = summary.metrics[key];
+          const meta = metricMeta[key];
+          if (!metric || !meta) return null;
+          const Icon = meta.icon;
+          const formatted = formatDashboardMetric(metric, summary.currency);
+          return (
+            <StaggerItem key={key} className="dashboard-stagger-item">
+              <Card data-glass="dashboard-metric" className={cardClassName("dashboard-metric-card")}>
+                <div className={`dashboard-metric-orb dashboard-metric-orb-${meta.tone}`} aria-hidden="true" />
+                <CardHeader className="dashboard-metric-header">
+                  <div>
+                    <CardTitle>{meta.label}</CardTitle>
+                    <CardDescription>{meta.helper}</CardDescription>
+                  </div>
+                  <span className={`dashboard-metric-icon dashboard-metric-icon-${meta.tone}`}><Icon /></span>
+                </CardHeader>
+                <CardContent className="dashboard-metric-content">
+                  <div className="dashboard-metric-value" data-format={metric.format} title={formatted}>
+                    <AnimatedMetricValue metric={metric} currency={summary.currency} />
+                  </div>
+                  <MetricDelta metric={metric} />
+                </CardContent>
+              </Card>
+            </StaggerItem>
+          );
+        })}
+      </Stagger>
     </section>
   );
 }
@@ -286,17 +328,19 @@ export function SupportingMetricsPanel({ summary }: { summary: DashboardSummary 
   return (
     <Card data-glass="dashboard-feature" className={cardClassName("dashboard-supporting-card")}>
       <DashboardSectionHeading title="More live signals" description="Additional metrics returned for this scope." />
-      <CardContent className="dashboard-supporting-content">
-        {metrics.map(({ key, metric, meta }) => {
-          const Icon = meta.icon;
-          return (
-            <div className="dashboard-supporting-row" key={key}>
-              <span className={`dashboard-supporting-icon dashboard-metric-icon-${meta.tone}`}><Icon /></span>
-              <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{meta.label}</p><p className="text-xs text-muted-foreground">{meta.helper}</p></div>
-              <div className="text-right"><p className="font-semibold">{formatDashboardMetric(metric, summary.currency)}</p><MetricDelta metric={metric} /></div>
-            </div>
-          );
-        })}
+      <CardContent className="p-0">
+        <Stagger className="dashboard-supporting-content" stagger={staggerFor(metrics.length, 0.05)} once>
+          {metrics.map(({ key, metric, meta }) => {
+            const Icon = meta.icon;
+            return (
+              <StaggerItem className="dashboard-supporting-row" key={key}>
+                <span className={`dashboard-supporting-icon dashboard-metric-icon-${meta.tone}`}><Icon /></span>
+                <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{meta.label}</p><p className="text-xs text-muted-foreground">{meta.helper}</p></div>
+                <div className="text-right"><p className="font-semibold"><AnimatedMetricValue metric={metric} currency={summary.currency} /></p><MetricDelta metric={metric} /></div>
+              </StaggerItem>
+            );
+          })}
+        </Stagger>
       </CardContent>
     </Card>
   );
@@ -335,6 +379,16 @@ function getChartSeries(summary: DashboardSummary): ChartSeries[] {
 
 export function FeatureChart({ summary }: { summary: DashboardSummary }) {
   const series = getChartSeries(summary);
+  const reduceMotion = useReducedMotion();
+  const [animateChart, setAnimateChart] = React.useState(true);
+  const chartAnimationEnabled = animateChart && !reduceMotion;
+  const finishedSeries = React.useRef<Set<string>>(new Set());
+  const handleSeriesAnimationEnd = (key: string) => {
+    finishedSeries.current.add(key);
+    if (series.every((entry) => finishedSeries.current.has(entry.key))) {
+      setAnimateChart(false);
+    }
+  };
   const chartData = summary.trend.map((point) => {
     const result: Record<string, string | number> = { label: point.label };
     series.forEach((item) => {
@@ -369,19 +423,50 @@ export function FeatureChart({ summary }: { summary: DashboardSummary }) {
                   ))}
                 </defs>
                 <CartesianGrid stroke="var(--dashboard-chart-grid)" strokeDasharray="4 4" vertical={false} />
-                <XAxis dataKey="label" stroke="var(--dashboard-chart-muted)" tickLine={false} axisLine={false} fontSize={11} />
-                <YAxis stroke="var(--dashboard-chart-muted)" tickLine={false} axisLine={false} fontSize={11} width={48} allowDecimals={false} tickFormatter={(value: number) => new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(value)} />
+                <XAxis
+                  dataKey="label"
+                  stroke="var(--dashboard-chart-muted)"
+                  tick={{ fill: "var(--dashboard-chart-muted)", fontSize: 11 }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  stroke="var(--dashboard-chart-muted)"
+                  tick={{ fill: "var(--dashboard-chart-muted)", fontSize: 11 }}
+                  tickLine={false}
+                  axisLine={false}
+                  width={48}
+                  allowDecimals={false}
+                  tickFormatter={(value: number) => new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(value)}
+                />
                 <Tooltip
-                  contentStyle={{ background: "var(--dashboard-chart-tooltip)", border: "1px solid var(--border)", borderRadius: "14px", color: "var(--foreground)" }}
+                  cursor={{ stroke: "var(--dashboard-chart-grid)", strokeWidth: 1, strokeDasharray: "4 4" }}
+                  contentStyle={{ background: "var(--dashboard-chart-tooltip)", border: "1px solid var(--border)", borderRadius: "14px", color: "var(--foreground)", boxShadow: "var(--dashboard-shadow)" }}
+                  labelStyle={{ color: "var(--muted-foreground)", fontSize: 11, marginBottom: 4 }}
                   formatter={(value, name) => {
                     const config = series.find((item) => item.key === name);
                     if (config?.format === "currency") return [formatDashboardMetric({ value: Number(value), format: "currency", period: "month" }, summary.currency), config.label];
                     return [numberFormatter.format(Number(value)), config?.label ?? name];
                   }}
                 />
-                {series.length > 1 ? <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} formatter={(key) => series.find((item) => item.key === key)?.label ?? key} /> : null}
+                {series.length > 1 ? <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10, color: "var(--dashboard-chart-muted)" }} formatter={(key) => series.find((item) => item.key === key)?.label ?? key} /> : null}
                 {series.map((item, index) => (
-                  <Area key={item.key} type="monotone" dataKey={item.key} name={item.key} stroke={item.color} strokeWidth={index === 0 ? 3 : 2} fill={`url(#dashboard-trend-fill-${summary.role}-${index})`} dot={false} connectNulls={false} isAnimationActive={false} />
+                  <Area
+                    key={item.key}
+                    type="monotone"
+                    dataKey={item.key}
+                    name={item.key}
+                    stroke={item.color}
+                    strokeWidth={index === 0 ? 3 : 2}
+                    fill={`url(#dashboard-trend-fill-${summary.role}-${index})`}
+                    dot={false}
+                    connectNulls={false}
+                    isAnimationActive={chartAnimationEnabled}
+                    animationDuration={600}
+                    animationEasing="ease-out"
+                    animationBegin={0}
+                    onAnimationEnd={() => handleSeriesAnimationEnd(item.key)}
+                  />
                 ))}
               </AreaChart>
             </ResponsiveContainer>
@@ -401,22 +486,36 @@ export function LeadStatusPanel({ summary }: { summary: DashboardSummary }) {
         {summary.lead_status.length === 0 ? (
           <EmptyState label="No lead status data is available yet." />
         ) : (
-          <div className="dashboard-status-list">
+          <Stagger className="dashboard-status-list" stagger={staggerFor(summary.lead_status.length)} once>
             {summary.lead_status.map((item, index) => {
               const value = Math.max(item.value, 0);
               const width = total > 0 ? (value / total) * 100 : 0;
               return (
-                <div className="dashboard-status-item" key={`${item.label}-${index}`}>
+                <StaggerItem className="dashboard-status-item" key={`${item.label}-${index}`}>
                   <div className="flex items-center justify-between gap-3 text-sm">
                     <span className="capitalize text-muted-foreground">{item.label}</span>
-                    <span className="font-semibold">{numberFormatter.format(value)}</span>
+                    <span className="font-semibold">
+                      <AnimatedNumber
+                        value={value}
+                        format={(current) => numberFormatter.format(Math.round(current))}
+                        ariaLabel={numberFormatter.format(value)}
+                      />
+                    </span>
                   </div>
                   <div className="dashboard-status-track" aria-hidden="true"><div className="dashboard-status-fill" style={{ width: `${width}%` }} /></div>
-                </div>
+                </StaggerItem>
               );
             })}
-            <div className="dashboard-panel-footnote"><BarChart3 />{numberFormatter.format(total)} leads in this scope</div>
-          </div>
+            <div className="dashboard-panel-footnote">
+              <BarChart3 />
+              <AnimatedNumber
+                value={total}
+                format={(current) => numberFormatter.format(Math.round(current))}
+                ariaLabel={numberFormatter.format(total)}
+              />
+              leads in this scope
+            </div>
+          </Stagger>
         )}
       </CardContent>
     </Card>
@@ -432,9 +531,9 @@ export function UpcomingPanel({ summary }: { summary: DashboardSummary }) {
         {items.length === 0 ? (
           <EmptyState label="Nothing scheduled in the current window." />
         ) : (
-          <div className="dashboard-activity-list">
+          <Stagger className="dashboard-activity-list" stagger={staggerFor(items.length, 0.07)} once>
             {items.map((task) => (
-              <div data-glass="dashboard-list-row" key={`${task.kind}-${task.id}`} className={`dashboard-activity-row ${task.overdue ? "dashboard-activity-row-overdue" : ""}`}>
+              <StaggerItem data-glass="dashboard-list-row" key={`${task.kind}-${task.id}`} className={`dashboard-activity-row ${task.overdue ? "dashboard-activity-row-overdue" : ""}`}>
                 <div className={`dashboard-task-icon ${task.overdue ? "dashboard-task-icon-overdue" : ""}`}>
                   {task.kind === "appointment" ? <CalendarClock /> : <Clock3 />}
                 </div>
@@ -443,9 +542,9 @@ export function UpcomingPanel({ summary }: { summary: DashboardSummary }) {
                   <p className="text-xs text-muted-foreground">{formatDashboardDate(task.start_time, summary.period.timezone)}</p>
                 </div>
                 <Badge variant={task.overdue ? "destructive" : "outline"} className="capitalize">{task.overdue ? "Overdue" : task.status}</Badge>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         )}
       </CardContent>
     </Card>
@@ -535,19 +634,19 @@ export function PlatformOnboardingPanel({ summary, permissions }: { summary: Das
     <Card data-glass="dashboard-feature" className={cardClassName("dashboard-onboarding-card")}>
       <DashboardSectionHeading title="Onboarding this month" description="New activity across all workspaces, month to date." action={<Sparkles className="dashboard-heading-icon" />} />
       <CardContent className="dashboard-panel-content">
-        <div className="dashboard-onboarding-list">
+        <Stagger className="dashboard-onboarding-list" stagger={0.07} once>
           {[
             { key: "new_tenants", label: "Tenant registrations", description: "New workspaces on the platform", Icon: Users },
             { key: "new_users", label: "People added", description: "New accounts across your tenants", Icon: UserRound },
             { key: "new_leads", label: "Pipeline additions", description: "New leads created this month", Icon: Target },
           ].map(({ key, label, description, Icon }) => (
-            <div className="dashboard-onboarding-item" key={key}>
+            <StaggerItem className="dashboard-onboarding-item" key={key}>
               <span className="dashboard-onboarding-check"><Icon /></span>
               <div className="min-w-0 flex-1"><p className="font-medium">{label}</p><p className="text-xs text-muted-foreground">{description}</p></div>
-              <strong className="text-xl tabular-nums">{formatDashboardMetric(summary.metrics[key])}</strong>
-            </div>
+              <strong className="text-xl tabular-nums"><AnimatedMetricValue metric={summary.metrics[key]} /></strong>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
         <div className="mt-5 flex flex-wrap gap-2">
           <DashboardActionLink href="/dashboard/tenants" label="Manage tenants" permission="can_create_tenants" permissions={permissions} />
           <DashboardActionLink href="/dashboard/users" label="Manage people" permission="can_list_users" permissions={permissions} />
@@ -564,11 +663,11 @@ export function DueFocusPanel({ summary }: { summary: DashboardSummary }) {
     <Card data-glass="dashboard-feature" className={cardClassName("dashboard-focus-card")}>
       <DashboardSectionHeading title="Due focus" description="A truthful snapshot of what needs your attention." action={<AlertTriangle className="dashboard-heading-icon" />} />
       <CardContent className="dashboard-panel-content">
-        <div className="dashboard-focus-stats">
-          <div className="dashboard-focus-stat dashboard-focus-stat-alert"><span>Overdue</span><strong>{formatDashboardMetric(overdue)}</strong><small>active follow-ups past their end time</small></div>
-          <div className="dashboard-focus-stat"><span>Next due</span><strong>{next ? formatDashboardDate(next.start_time, summary.period.timezone, { month: "short", day: "numeric" }) : "—"}</strong><small>{next?.title || "Nothing scheduled next"}</small></div>
-        </div>
-        <div className="dashboard-panel-footnote"><ListChecks />{formatDashboardMetric(summary.metrics.open_follow_ups)} open follow-ups in your scope</div>
+        <Stagger className="dashboard-focus-stats" stagger={0.06} once>
+          <StaggerItem className="dashboard-focus-stat dashboard-focus-stat-alert"><span>Overdue</span><strong><AnimatedMetricValue metric={overdue} /></strong><small>active follow-ups past their end time</small></StaggerItem>
+          <StaggerItem className="dashboard-focus-stat"><span>Next due</span><strong>{next ? formatDashboardDate(next.start_time, summary.period.timezone, { month: "short", day: "numeric" }) : "—"}</strong><small>{next?.title || "Nothing scheduled next"}</small></StaggerItem>
+        </Stagger>
+        <div className="dashboard-panel-footnote"><ListChecks /><AnimatedMetricValue metric={summary.metrics.open_follow_ups} /> open follow-ups in your scope</div>
       </CardContent>
     </Card>
   );
@@ -618,9 +717,28 @@ export function DashboardAccessState({ title, description, icon = <UserRound /> 
 export function LoadingDashboard() {
   return (
     <div className="dashboard-loading" aria-busy="true" aria-live="polite">
-      <div className="dashboard-loading-copy"><Skeleton className="h-3 w-32" /><Skeleton className="h-10 w-3/4 max-w-xl" /><Skeleton className="h-4 w-full max-w-lg" /></div>
-      <div className="dashboard-headline-grid">{Array.from({ length: 4 }, (_, index) => <Skeleton key={index} className="h-36 rounded-[1.75rem]" />)}</div>
-      <div className="dashboard-loading-main"><Skeleton className="h-[370px] rounded-[1.75rem]" /><Skeleton className="h-[370px] rounded-[1.75rem]" /></div>
+      <div className="dashboard-loading-hero">
+        <div className="dashboard-loading-copy"><Skeleton className="h-3 w-32" /><Skeleton className="h-10 w-3/4 max-w-xl" /><Skeleton className="h-4 w-full max-w-lg" /></div>
+      </div>
+      <div className="dashboard-headline-grid">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div className="dashboard-loading-metric" key={index}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-2.5 w-28" />
+              </div>
+              <Skeleton className="h-9 w-9 rounded-[0.85rem]" />
+            </div>
+            <Skeleton className="h-9 w-28" />
+            <Skeleton className="h-3 w-36" />
+          </div>
+        ))}
+      </div>
+      <div className="dashboard-loading-main">
+        <div className="dashboard-loading-panel"><Skeleton className="h-full w-full rounded-2xl" /></div>
+        <div className="dashboard-loading-panel"><Skeleton className="h-full w-full rounded-2xl" /></div>
+      </div>
     </div>
   );
 }

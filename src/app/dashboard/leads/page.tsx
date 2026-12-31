@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLeads, useLeadCategories } from "@/hooks/useLeads";
 import { DateRangePicker, type DateField } from "@/components/date-range-picker";
-import { Plus, Search, MoreHorizontal, Pencil, CalendarPlus, Loader2, ChevronLeft, ChevronRight, FileText, Phone, MessageSquare, Upload } from "lucide-react";
+import { Plus, Search, MoreHorizontal, Pencil, CalendarPlus, ChevronLeft, ChevronRight, FileText, Phone, MessageSquare, Upload, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
     Table,
     TableBody,
@@ -38,11 +39,43 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { PageHeader, Reveal } from "@/components/motion";
 
 import { AddAppointmentModal } from "./components/AddAppointmentModal";
 import { AddFollowUpModal } from "./components/AddFollowUpModal";
 import { CreateInvoiceModal } from "./components/CreateInvoiceModal";
 import { ImportLeadsModal } from "./components/ImportLeadsModal";
+
+/** Glass skeleton that mirrors the leads table columns while loading. */
+function LeadsTableSkeleton() {
+    return (
+        <div role="status" aria-busy="true" aria-label="Loading leads">
+            <div className="glass-subtle flex items-center gap-6 border-b border-border px-4 py-3">
+                <Skeleton className="h-3.5 w-36" />
+                <Skeleton className="h-3.5 w-20" />
+                <Skeleton className="h-3.5 w-16" />
+                <Skeleton className="h-3.5 w-20" />
+                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="h-3.5 w-20" />
+                <Skeleton className="ml-auto h-7 w-7 rounded-md" />
+            </div>
+            <div className="divide-y divide-border">
+                {Array.from({ length: 6 }).map((_, row) => (
+                    <div key={row} className="flex items-center gap-6 px-4 py-3.5">
+                        <Skeleton className="h-4 w-36" />
+                        <Skeleton className="h-3.5 w-20" />
+                        <Skeleton className="h-3.5 w-16" />
+                        <Skeleton className="h-3.5 w-20" />
+                        <Skeleton className="h-5 w-16 rounded-full" />
+                        <Skeleton className="h-3.5 w-20" />
+                        <Skeleton className="ml-auto h-7 w-7 rounded-md" />
+                    </div>
+                ))}
+            </div>
+            <span className="sr-only">Loading leads…</span>
+        </div>
+    );
+}
 
 export default function LeadsPage() {
     const router = useRouter();
@@ -138,239 +171,249 @@ export default function LeadsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h2 className="text-2xl font-bold tracking-tight">Leads</h2>
-                    <p className="text-zinc-500">Manage and track your pipeline of potential customers.</p>
-                </div>
-                <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => setIsImportModalOpen(true)}>
-                        <Upload className="mr-2 h-4 w-4" /> Import
-                    </Button>
-                    <Button asChild>
-                        <Link href="/dashboard/leads/new">
-                            <Plus className="mr-2 h-4 w-4" /> Add Lead
-                        </Link>
-                    </Button>
-                </div>
-            </div>
-
-            <div data-glass="table-panel" className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg shadow-sm">
-                <div data-glass="toolbar" className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4 flex-wrap">
-                    <div className="relative w-full max-w-sm">
-                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-zinc-500" />
-                        <Input
-                            placeholder="Search leads..."
-                            className="pl-9"
-                            value={searchInput}
-                            onChange={(e) => setSearchInput(e.target.value)}
-                        />
-                    </div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                        <Select
-                            value={selectedCategory || "all"}
-                            onValueChange={(value) => setSelectedCategory(value === "all" ? undefined : value)}
-                        >
-                            <SelectTrigger className="w-full sm:w-[200px]">
-                                <SelectValue placeholder="All Categories" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All Categories</SelectItem>
-                                {categories.map((category) => (
-                                    <SelectItem key={category.id} value={category.id}>
-                                        {category.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <DateRangePicker
-                            startDate={startDate}
-                            endDate={endDate}
-                            onStartDateChange={setStartDate}
-                            onEndDateChange={setEndDate}
-                            dateField={dateField}
-                            onDateFieldChange={setDateField}
-                            showFieldSelector={true}
-                            placeholder="Filter by date"
-                        />
-                        <Select
-                            value={pageSize.toString()}
-                            onValueChange={(value) => setPageSize(Number(value))}
-                        >
-                            <SelectTrigger className="w-[100px]">
-                                <SelectValue placeholder="10" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="10">10</SelectItem>
-                                <SelectItem value="50">50</SelectItem>
-                                <SelectItem value="100">100</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-
-                {isLoading ? (
-                    <div className="flex justify-center items-center h-48">
-                        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-                    </div>
-                ) : leads.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-48 text-zinc-500">
-                        <p>No leads found in the pipeline.</p>
-                        <div className="flex items-center gap-2 mt-2">
-                            <Button variant="outline" size="sm" onClick={() => setIsImportModalOpen(true)}>
-                                Import
-                            </Button>
-                            <Button variant="link" size="sm" asChild>
-                                <Link href="/dashboard/leads/new">Create the first one</Link>
-                            </Button>
-                        </div>
-                    </div>
-                ) : (
+            <PageHeader
+                title="Leads"
+                description="Manage and track your pipeline of potential customers."
+                icon={Users}
+                actions={
                     <>
-                        <div className="overflow-x-auto">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Lead Name</TableHead>
-                                        <TableHead>Designation</TableHead>
-                                        <TableHead>Country</TableHead>
-                                        <TableHead>Qualification</TableHead>
-                                        <TableHead>Category</TableHead>
-                                        <TableHead>Assigned To</TableHead>
-                                        <TableHead>Comments</TableHead>
-                                        <TableHead>Created</TableHead>
-                                        <TableHead className="w-[80px]"></TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {leads.map((lead) => (
-                                        <TableRow key={lead.id} className="cursor-pointer group" onClick={() => navigateToEdit(lead.id)}>
-                                            <TableCell className="font-medium group-hover:underline">
-                                                {lead.first_name} {lead.last_name}
-                                            </TableCell>
-                                            <TableCell className="text-zinc-500">
-                                                {lead.designation || "-"}
-                                            </TableCell>
-                                            <TableCell>
-                                                {lead.country?.name ? (
-                                                    <span className="text-sm">{lead.country.name}</span>
-                                                ) : (
-                                                    <span className="text-zinc-400">-</span>
-                                                )}
-                                            </TableCell>
-                                            <TableCell>
-                                                {lead.qualification?.name ? (
-                                                    <span className="text-sm">{lead.qualification.name}</span>
-                                                ) : (
-                                                    <span className="text-zinc-400">-</span>
-                                                )}
-                                            </TableCell>
-                                            <TableCell>
-                                                {lead.category?.name ? (
-                                                    <Badge variant="outline">
-                                                        {lead.category.name}
-                                                    </Badge>
-                                                ) : (
-                                                    <span className="text-zinc-400">-</span>
-                                                )}
-                                            </TableCell>
-                                            <TableCell>
-                                                {lead.assigned_to_user?.name ? (
-                                                    <span className="text-sm">{lead.assigned_to_user.name}</span>
-                                                ) : (
-                                                    <span className="text-zinc-400">-</span>
-                                                )}
-                                            </TableCell>
-                                            <TableCell className="max-w-[250px]">
-                                                {lead.comments ? (
-                                                    <TooltipProvider>
-                                                        <Tooltip>
-                                                            <TooltipTrigger asChild>
-                                                                <div className="flex items-start gap-2 cursor-default">
-                                                                    <MessageSquare className="h-4 w-4 mt-0.5 text-zinc-400 flex-shrink-0" />
-                                                                    <p className="text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 text-left">
-                                                                        {lead.comments}
-                                                                    </p>
-                                                                </div>
-                                                            </TooltipTrigger>
-                                                            <TooltipContent 
-                                                                side="top" 
-                                                                className="max-w-[350px] p-3 text-sm bg-zinc-900 dark:bg-zinc-50 text-white dark:text-zinc-900 rounded-lg shadow-lg"
-                                                            >
-                                                                <p className="whitespace-pre-wrap break-words">{lead.comments}</p>
-                                                            </TooltipContent>
-                                                        </Tooltip>
-                                                    </TooltipProvider>
-                                                ) : (
-                                                    <span className="text-zinc-400">-</span>
-                                                )}
-                                            </TableCell>
-                                            <TableCell className="text-zinc-500 text-sm">
-                                                {new Date(lead.created_at).toLocaleDateString()}
-                                            </TableCell>
-                                            <TableCell onClick={(e) => e.stopPropagation()}>
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" className="h-8 w-8 p-0">
-                                                            <span className="sr-only">Open menu</span>
-                                                            <MoreHorizontal className="h-4 w-4" />
-                                                        </Button>
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem onClick={() => navigateToEdit(lead.id)}>
-                                                            <Pencil className="mr-2 h-4 w-4" />
-                                                            View / Edit
-                                                        </DropdownMenuItem>
-                                                        <DropdownMenuSeparator />
-                                                        <DropdownMenuItem onClick={() => handleAddAppointment(lead.id)}>
-                                                            <CalendarPlus className="mr-2 h-4 w-4 text-blue-500" />
-                                                            Add Appointment
-                                                        </DropdownMenuItem>
-                                                        <DropdownMenuItem onClick={() => handleAddFollowUp(lead.id)}>
-                                                            <Phone className="mr-2 h-4 w-4 text-orange-500" />
-                                                            Add Follow Up
-                                                        </DropdownMenuItem>
-                                                        <DropdownMenuItem onClick={() => handleCreateInvoice(lead.id)}>
-                                                            <FileText className="mr-2 h-4 w-4 text-green-600" />
-                                                            Create Invoice
-                                                        </DropdownMenuItem>
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </div>
-                        <div className="flex items-center justify-between px-4 py-4 border-t border-zinc-200 dark:border-zinc-800">
-                            <div className="text-sm text-zinc-500">
-                                Showing {Math.min((page - 1) * pageSize + 1, total)} - {Math.min(page * pageSize, total)} of {total} leads
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setPage(p => p - 1)}
-                                    disabled={!hasPrevPage}
-                                >
-                                    <ChevronLeft className="h-4 w-4" />
-                                </Button>
-                                <span className="text-sm text-zinc-500">
-                                    Page {page} of {totalPages || 1}
-                                </span>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setPage(p => p + 1)}
-                                    disabled={!hasNextPage}
-                                >
-                                    <ChevronRight className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        </div>
+                        <Button variant="outline" onClick={() => setIsImportModalOpen(true)}>
+                            <Upload className="mr-2 h-4 w-4" /> Import
+                        </Button>
+                        <Button asChild>
+                            <Link href="/dashboard/leads/new">
+                                <Plus className="mr-2 h-4 w-4" /> Add Lead
+                            </Link>
+                        </Button>
                     </>
-                )}
-            </div>
+                }
+            />
+
+            <Reveal once y={12}>
+                <div data-glass="table-panel" className="glass-surface overflow-hidden rounded-2xl border shadow-sm">
+                    <Reveal once y={8} delay={0.06}>
+                        <div data-glass="toolbar" className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-muted/30 p-4">
+                            <div className="relative w-full max-w-sm">
+                                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                                <Input
+                                    placeholder="Search leads..."
+                                    aria-label="Search leads"
+                                    className="pl-9"
+                                    value={searchInput}
+                                    onChange={(e) => setSearchInput(e.target.value)}
+                                />
+                            </div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <Select
+                                    value={selectedCategory || "all"}
+                                    onValueChange={(value) => setSelectedCategory(value === "all" ? undefined : value)}
+                                >
+                                    <SelectTrigger className="w-full sm:w-[200px]" aria-label="Filter by category">
+                                        <SelectValue placeholder="All Categories" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">All Categories</SelectItem>
+                                        {categories.map((category) => (
+                                            <SelectItem key={category.id} value={category.id}>
+                                                {category.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <DateRangePicker
+                                    startDate={startDate}
+                                    endDate={endDate}
+                                    onStartDateChange={setStartDate}
+                                    onEndDateChange={setEndDate}
+                                    dateField={dateField}
+                                    onDateFieldChange={setDateField}
+                                    showFieldSelector={true}
+                                    placeholder="Filter by date"
+                                />
+                                <Select
+                                    value={pageSize.toString()}
+                                    onValueChange={(value) => setPageSize(Number(value))}
+                                >
+                                    <SelectTrigger className="w-[100px]" aria-label="Rows per page">
+                                        <SelectValue placeholder="10" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="10">10</SelectItem>
+                                        <SelectItem value="50">50</SelectItem>
+                                        <SelectItem value="100">100</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                    </Reveal>
+
+                    {isLoading ? (
+                        <LeadsTableSkeleton />
+                    ) : leads.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center gap-3 px-4 py-12 text-center text-muted-foreground">
+                            <span className="glass-pill text-primary flex size-11 items-center justify-center rounded-xl border">
+                                <Users className="size-5" aria-hidden="true" />
+                            </span>
+                            <div>
+                                <p className="text-foreground text-sm font-medium">No leads found in the pipeline.</p>
+                                <p className="mt-1 text-sm">Try adjusting your search or filters, or add a new lead.</p>
+                            </div>
+                            <div className="mt-1 flex items-center gap-2">
+                                <Button variant="outline" size="sm" onClick={() => setIsImportModalOpen(true)}>
+                                    Import
+                                </Button>
+                                <Button variant="link" size="sm" asChild>
+                                    <Link href="/dashboard/leads/new">Create the first one</Link>
+                                </Button>
+                            </div>
+                        </div>
+                    ) : (
+                        <>
+                            <div className="overflow-x-auto">
+                                <Table data-glass="table">
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Lead Name</TableHead>
+                                            <TableHead>Designation</TableHead>
+                                            <TableHead>Country</TableHead>
+                                            <TableHead>Qualification</TableHead>
+                                            <TableHead>Category</TableHead>
+                                            <TableHead>Assigned To</TableHead>
+                                            <TableHead>Comments</TableHead>
+                                            <TableHead>Created</TableHead>
+                                            <TableHead className="w-[80px]"></TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {leads.map((lead) => (
+                                            <TableRow key={lead.id} className="cursor-pointer group" onClick={() => navigateToEdit(lead.id)}>
+                                                <TableCell className="font-medium group-hover:underline">
+                                                    {lead.first_name} {lead.last_name}
+                                                </TableCell>
+                                                <TableCell className="text-muted-foreground">
+                                                    {lead.designation || "-"}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {lead.country?.name ? (
+                                                        <span className="text-sm">{lead.country.name}</span>
+                                                    ) : (
+                                                        <span className="text-muted-foreground">-</span>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {lead.qualification?.name ? (
+                                                        <span className="text-sm">{lead.qualification.name}</span>
+                                                    ) : (
+                                                        <span className="text-muted-foreground">-</span>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {lead.category?.name ? (
+                                                        <Badge variant="outline">
+                                                            {lead.category.name}
+                                                        </Badge>
+                                                    ) : (
+                                                        <span className="text-muted-foreground">-</span>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {lead.assigned_to_user?.name ? (
+                                                        <span className="text-sm">{lead.assigned_to_user.name}</span>
+                                                    ) : (
+                                                        <span className="text-muted-foreground">-</span>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell className="max-w-[250px]">
+                                                    {lead.comments ? (
+                                                        <TooltipProvider>
+                                                            <Tooltip>
+                                                                <TooltipTrigger asChild>
+                                                                    <div className="flex items-start gap-2 cursor-default">
+                                                                        <MessageSquare className="h-4 w-4 mt-0.5 text-muted-foreground flex-shrink-0" />
+                                                                        <p className="text-sm text-muted-foreground line-clamp-2 text-left">
+                                                                            {lead.comments}
+                                                                        </p>
+                                                                    </div>
+                                                                </TooltipTrigger>
+                                                                <TooltipContent
+                                                                    side="top"
+                                                                    className="max-w-[350px] p-3 text-sm"
+                                                                >
+                                                                    <p className="whitespace-pre-wrap break-words">{lead.comments}</p>
+                                                                </TooltipContent>
+                                                            </Tooltip>
+                                                        </TooltipProvider>
+                                                    ) : (
+                                                        <span className="text-muted-foreground">-</span>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell className="text-muted-foreground text-sm">
+                                                    {new Date(lead.created_at).toLocaleDateString()}
+                                                </TableCell>
+                                                <TableCell onClick={(e) => e.stopPropagation()}>
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger asChild>
+                                                            <Button variant="ghost" className="group/menu h-8 w-8 p-0">
+                                                                <span className="sr-only">Open menu</span>
+                                                                <MoreHorizontal className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover/menu:scale-110" />
+                                                            </Button>
+                                                        </DropdownMenuTrigger>
+                                                        <DropdownMenuContent align="end">
+                                                            <DropdownMenuItem onClick={() => navigateToEdit(lead.id)}>
+                                                                <Pencil className="mr-2 h-4 w-4" />
+                                                                View / Edit
+                                                            </DropdownMenuItem>
+                                                            <DropdownMenuSeparator />
+                                                            <DropdownMenuItem onClick={() => handleAddAppointment(lead.id)}>
+                                                                <CalendarPlus className="mr-2 h-4 w-4 text-blue-500" />
+                                                                Add Appointment
+                                                            </DropdownMenuItem>
+                                                            <DropdownMenuItem onClick={() => handleAddFollowUp(lead.id)}>
+                                                                <Phone className="mr-2 h-4 w-4 text-orange-500" />
+                                                                Add Follow Up
+                                                            </DropdownMenuItem>
+                                                            <DropdownMenuItem onClick={() => handleCreateInvoice(lead.id)}>
+                                                                <FileText className="mr-2 h-4 w-4 text-green-600" />
+                                                                Create Invoice
+                                                            </DropdownMenuItem>
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-4">
+                                <div className="text-sm text-muted-foreground">
+                                    Showing {Math.min((page - 1) * pageSize + 1, total)} - {Math.min(page * pageSize, total)} of {total} leads
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setPage(p => p - 1)}
+                                        disabled={!hasPrevPage}
+                                    >
+                                        <ChevronLeft className="h-4 w-4" />
+                                    </Button>
+                                    <span className="text-sm text-muted-foreground">
+                                        Page {page} of {totalPages || 1}
+                                    </span>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setPage(p => p + 1)}
+                                        disabled={!hasNextPage}
+                                    >
+                                        <ChevronRight className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            </div>
+                        </>
+                    )}
+                </div>
+            </Reveal>
 
             <AddAppointmentModal
                 leadId={appointmentLeadId}

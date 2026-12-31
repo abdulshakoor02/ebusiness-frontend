@@ -64,7 +64,7 @@ export function LoginForm() {
 
     return (
         <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                 <FormField
                     control={form.control}
                     name="email"
@@ -74,7 +74,8 @@ export function LoginForm() {
                             <FormControl>
                                 <Input
                                     placeholder="name@company.com"
-                                    className="bg-background border-input text-foreground placeholder:text-muted-foreground focus-visible:ring-ring transition-all duration-300"
+                                    autoComplete="email"
+                                    className="h-10 rounded-xl text-foreground placeholder:text-muted-foreground"
                                     {...field}
                                 />
                             </FormControl>
@@ -91,7 +92,7 @@ export function LoginForm() {
                                 <FormLabel>Password</FormLabel>
                                 <a
                                     href="#"
-                                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                                    className="rounded-sm text-sm text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                                 >
                                     Forgot password?
                                 </a>
@@ -100,7 +101,8 @@ export function LoginForm() {
                                 <Input
                                     type="password"
                                     placeholder="••••••••"
-                                    className="bg-background border-input text-foreground placeholder:text-muted-foreground focus-visible:ring-ring transition-all duration-300"
+                                    autoComplete="current-password"
+                                    className="h-10 rounded-xl text-foreground placeholder:text-muted-foreground"
                                     {...field}
                                 />
                             </FormControl>
@@ -110,7 +112,7 @@ export function LoginForm() {
                 />
                 <Button
                     type="submit"
-                    className="w-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                    className="h-10 w-full rounded-xl text-[15px] font-medium"
                     disabled={isLoading}
                 >
                     {isLoading ? (

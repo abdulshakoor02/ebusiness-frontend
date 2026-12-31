@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import { useUpdateReceipt, useDeleteReceipt, useInvoice } from "@/hooks/useInvoices";
 import { Receipt } from "@/lib/schemas";
 import { formatCurrency } from "@/lib/utils";
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2, ReceiptText, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -117,7 +117,10 @@ export function EditReceiptModal({ receipt, open, onOpenChange, onSuccess }: Edi
             <Dialog open={open} onOpenChange={handleOpenChange}>
                 <DialogContent className="sm:max-w-[450px]">
                     <DialogHeader>
-                        <DialogTitle>Edit Receipt #{receipt.receipt_number}</DialogTitle>
+                        <DialogTitle className="flex items-center gap-2">
+                            <ReceiptText className="h-4 w-4 text-primary" aria-hidden="true" />
+                            Edit Receipt #{receipt.receipt_number}
+                        </DialogTitle>
                         <DialogDescription>
                             Update the payment amount or date.
                         </DialogDescription>
@@ -167,7 +170,7 @@ export function EditReceiptModal({ receipt, open, onOpenChange, onSuccess }: Edi
                             />
                         </div>
 
-                        <div className="flex justify-between pt-4">
+                        <div className="flex justify-between border-t pt-4">
                             <Button
                                 type="button"
                                 variant="destructive"
