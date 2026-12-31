@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
@@ -53,7 +54,7 @@ export function LoginForm() {
                 router.push("/dashboard");
                 router.refresh();
             }
-        } catch (error) {
+        } catch {
             toast.error("An error occurred", {
                 description: "Unable to connect to the server. Please try again later.",
             });
@@ -124,6 +125,15 @@ export function LoginForm() {
                         "Sign In"
                     )}
                 </Button>
+                <p className="text-center text-sm text-muted-foreground">
+                    Don&apos;t have an account?{" "}
+                    <Link
+                        href="/signup"
+                        className="font-medium text-foreground underline-offset-4 hover:underline"
+                    >
+                        Sign up
+                    </Link>
+                </p>
             </form>
         </Form>
     );

@@ -6,6 +6,28 @@ export const LoginSchema = z.object({
 });
 export type LoginInput = z.infer<typeof LoginSchema>;
 
+export const SignupSchema = z
+    .object({
+        company_name: z
+            .string()
+            .trim()
+            .min(1, "Company name is required")
+            .max(150, "Company name must be 150 characters or fewer"),
+        name: z.string().trim().min(1, "Your name is required"),
+        email: z.string().trim().email("Invalid email address"),
+        mobile: z.string().trim().optional(),
+        password: z
+            .string()
+            .min(6, "Password must be at least 6 characters")
+            .max(72, "Password must be 72 characters or fewer"),
+        confirm_password: z.string().min(1, "Please confirm your password"),
+    })
+    .refine((data) => data.password === data.confirm_password, {
+        message: "Passwords do not match",
+        path: ["confirm_password"],
+    });
+export type SignupInput = z.infer<typeof SignupSchema>;
+
 export const UserSchema = z.object({
     id: z.string(),
     tenant_id: z.string(),
@@ -339,4 +361,3 @@ export const ProductSchema = z.object({
 export type Product = z.infer<typeof ProductSchema>;
 
 // Lead Import Types
-
