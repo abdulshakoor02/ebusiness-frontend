@@ -6,7 +6,7 @@ import { useCreateInvoice } from "@/hooks/useInvoices";
 import { useProducts } from "@/hooks/useProducts";
 import { Product } from "@/lib/schemas";
 import { formatCurrency } from "@/lib/utils";
-import { Loader2, Plus, X } from "lucide-react";
+import { FileText, Loader2, Plus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -136,7 +136,10 @@ export function CreateInvoiceModal({ leadId, open, onOpenChange }: CreateInvoice
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>Create Invoice</DialogTitle>
+                    <DialogTitle className="flex items-center gap-2">
+                        <FileText className="h-4 w-4 text-primary" aria-hidden="true" />
+                        Create Invoice
+                    </DialogTitle>
                     <DialogDescription>
                         Add products and set details for this invoice.
                     </DialogDescription>
@@ -151,7 +154,7 @@ export function CreateInvoiceModal({ leadId, open, onOpenChange }: CreateInvoice
                             {selectedItems.length > 0 && (
                                 <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
                                     {selectedItems.map((item) => (
-                                        <div key={item.product_id} className="p-3 flex items-center gap-3">
+                                        <div key={item.product_id} className="p-3 flex items-center gap-3 transition-colors hover:bg-accent/40">
                                             <div className="flex-1 min-w-0">
                                                 <p className="font-medium truncate">{item.product_name}</p>
                                                 <p className="text-sm text-zinc-500">{formatPrice(item.unit_price)} each</p>
@@ -263,7 +266,7 @@ export function CreateInvoiceModal({ leadId, open, onOpenChange }: CreateInvoice
                         {!dueDate && <p className="text-sm text-red-500">Due date is required.</p>}
                     </div>
 
-                    <div className="flex justify-end gap-3 pt-4">
+                    <div className="flex justify-end gap-3 border-t pt-4">
                         <Button
                             type="button"
                             variant="outline"

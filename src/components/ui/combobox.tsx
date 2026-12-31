@@ -87,7 +87,7 @@ export function Combobox({
                         />
                         <div className="max-h-[300px] overflow-y-auto space-y-1">
                             {filteredOptions.length === 0 ? (
-                                <p className="text-sm text-zinc-500 text-center py-4">{emptyText}</p>
+                                <p className="text-muted-foreground text-center py-4 text-sm">{emptyText}</p>
                             ) : (
                                 filteredOptions.map((option) => (
                                     <div
@@ -96,11 +96,11 @@ export function Combobox({
                                         data-selected={option.value === value}
                                         onClick={() => handleSelect(option.value)}
                                         className={`
-                                            flex items-center justify-between px-3 py-2 rounded-md cursor-pointer text-sm
+                                            flex items-center justify-between px-3 py-2 rounded-md cursor-pointer text-sm transition-colors
                                             ${
                                                 option.value === value
-                                                    ? "bg-zinc-100 dark:bg-zinc-800"
-                                                    : "hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                                                    ? "bg-accent text-accent-foreground"
+                                                    : "hover:bg-accent/60"
                                             }
                                         `}
                                     >

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import { LayoutDashboard, Building2, Users, Shield, BookOpen, ScrollText, Network, FileKey, Package, Bot } from "lucide-react";
 
 import {
@@ -17,6 +18,7 @@ import {
     SidebarMenuButton,
 } from "@/components/ui/sidebar";
 import { usePermissions } from "@/context/PermissionsContext";
+import { SPRING_SNAPPY } from "@/lib/motion";
 
 const staticNavigation = [
     { name: "Overview", href: "/dashboard", icon: LayoutDashboard },
@@ -48,31 +50,44 @@ export function AppSidebar() {
 
     return (
         <Sidebar className="border-r border-border bg-background sidebar-glass">
-            <SidebarHeader className="!h-16 flex items-center justify-start px-4 py-0 border-b border-border">
-                <Link href="/dashboard" className="flex items-center w-full h-full transition-opacity hover:opacity-80 duration-200">
-                    <div className="bg-zinc-900 rounded-lg px-3 py-1.5">
+            <SidebarHeader className="!h-16 flex items-center justify-start px-4 py-0 border-b border-border/70">
+                <Link
+                    href="/dashboard"
+                    className="group/brand flex items-center w-full h-full rounded-xl outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background duration-200"
+                >
+                    <div className="bg-zinc-900 rounded-xl px-3 py-1.5 shadow-sm ring-1 ring-white/10 transition-transform duration-200 ease-[var(--ease-out-quint)] motion-safe:group-hover/brand:scale-[1.02]">
                         <Image src="/1.png" alt="ebusiness+" width={165} height={50} className="w-[165px] h-[45px] object-contain" />
                     </div>
                 </Link>
             </SidebarHeader>
             <SidebarContent className="py-2">
                 <SidebarGroup>
-                    <SidebarGroupLabel className="text-muted-foreground font-medium text-xs uppercase tracking-wider px-4 mb-2">Platform Management</SidebarGroupLabel>
+                    <SidebarGroupLabel className="text-muted-foreground font-medium text-[11px] uppercase tracking-[0.14em] px-4 mb-2">Platform Management</SidebarGroupLabel>
                     <SidebarGroupContent>
-                        <SidebarMenu>
+                        <SidebarMenu className="gap-1.5">
                             {allNavigation.map((item) => {
                                 const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
                                 return (
-                                    <SidebarMenuItem key={item.name}>
+                                    <SidebarMenuItem key={item.name} data-active={isActive}>
                                         <SidebarMenuButton
                                             asChild
                                             isActive={isActive}
                                             tooltip={item.name}
-                                            className="transition-all duration-200 text-foreground/70 hover:text-foreground hover:bg-sidebar-accent/50 data-[active=true]:text-primary data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium mx-2 rounded-lg"
+                                            data-nav-pill={isActive ? "true" : undefined}
+                                            className="group/nav relative isolate h-9 gap-2.5 rounded-xl px-3 py-2 mx-2 text-foreground/70 transition-[width,height,padding,color,background-color,box-shadow] duration-200 hover:text-foreground hover:bg-sidebar-accent/50 data-[active=true]:bg-transparent data-[active=true]:text-primary data-[active=true]:font-medium"
                                         >
                                             <Link href={item.href}>
-                                                <item.icon className="h-4 w-4 transition-transform duration-200" />
-                                                <span>{item.name}</span>
+                                                {isActive ? (
+                                                    <motion.span
+                                                        layoutId="nav-active-pill"
+                                                        data-nav-active-pill=""
+                                                        aria-hidden="true"
+                                                        className="glass-pill pointer-events-none absolute inset-0 -z-10 rounded-xl"
+                                                        transition={SPRING_SNAPPY}
+                                                    />
+                                                ) : null}
+                                                <item.icon className="h-4 w-4 transition-transform duration-200 ease-[var(--ease-out-quint)] motion-safe:group-hover/menu-item:scale-110" />
+                                                <span className="relative">{item.name}</span>
                                             </Link>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>

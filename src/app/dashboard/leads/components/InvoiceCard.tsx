@@ -7,7 +7,8 @@ import { useInvoiceReceipts } from "@/hooks/useInvoices";
 import { formatCurrency } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Pencil, Plus, ChevronDown, ChevronRight, Receipt as ReceiptIcon, Eye } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Pencil, Plus, ChevronDown, ChevronRight, Receipt as ReceiptIcon, Eye } from "lucide-react";
 
 interface InvoiceCardProps {
     invoice: Invoice;
@@ -33,11 +34,11 @@ export function InvoiceCard({ invoice, onEdit, onAddReceipt, onEditReceipt, onPr
         invoice.status === 'partial' ? 'outline' : 'default';
 
     return (
-        <div data-glass="panel" className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg overflow-hidden">
+        <div data-glass="panel" className="glass-surface border border-border rounded-lg overflow-hidden">
             {/* Invoice Header */}
             <div
                 data-glass="row"
-                className="p-4 cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
+                className="p-4 cursor-pointer hover:bg-accent/40 transition-colors"
                 onClick={() => setIsExpanded(!isExpanded)}
             >
                 <div className="flex items-center justify-between">
@@ -52,7 +53,7 @@ export function InvoiceCard({ invoice, onEdit, onAddReceipt, onEditReceipt, onPr
                                 <span className="font-semibold">INV-{String(invoice.invoice_number).padStart(3, '0')}</span>
                                 <Badge variant={statusVariant}>{invoice.status}</Badge>
                             </div>
-                            <div className="text-sm text-zinc-500">
+                            <div className="text-sm text-muted-foreground">
                                 {formatPrice(invoice.total_amount)} • Due: {new Date(invoice.due_date).toLocaleDateString()}
                             </div>
                         </div>
@@ -152,20 +153,26 @@ export function InvoiceCard({ invoice, onEdit, onAddReceipt, onEditReceipt, onPr
                         </div>
                         
                         {isLoadingReceipts ? (
-                            <div className="flex justify-center py-2">
-                                <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+                            <div className="space-y-2 py-1">
+                                {[0, 1].map((i) => (
+                                    <div key={i} data-glass="inset" className="flex items-center justify-between gap-4 rounded-md border bg-zinc-50 p-2 dark:bg-zinc-900">
+                                        <Skeleton className="h-4 w-40" />
+                                        <Skeleton className="h-6 w-16 rounded-md" />
+                                    </div>
+                                ))}
                             </div>
                         ) : !receipts || receipts.length === 0 ? (
-                            <p className="text-sm text-zinc-500 italic py-2">
-                                No receipts yet.
-                            </p>
+                            <div data-glass="inset" className="flex flex-col items-center gap-1.5 rounded-md border border-dashed bg-zinc-50 py-4 text-center dark:bg-zinc-900">
+                                <ReceiptIcon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                                <p className="text-sm text-muted-foreground italic">No receipts yet.</p>
+                            </div>
                         ) : (
                             <div className="space-y-2">
                                 {receipts.map((receipt) => (
                                     <div 
                                         key={receipt.id}
                                         data-glass="inset"
-                                        className="flex items-center justify-between p-2 bg-zinc-50 dark:bg-zinc-900 rounded-md text-sm"
+                                        className="flex items-center justify-between p-2 bg-zinc-50 dark:bg-zinc-900 rounded-md text-sm transition-colors hover:bg-accent/40"
                                     >
                                         <div>
                                             <span className="font-medium">RCP-{String(receipt.receipt_number).padStart(3, '0')}</span>

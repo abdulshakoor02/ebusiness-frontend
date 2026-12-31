@@ -40,8 +40,13 @@ export default function RootLayout({
               (function() {
                 try {
                   var glassMode = localStorage.getItem("glass-mode");
-                  if (glassMode === "true") {
+                  // Dark-mode Glass Mode is ON by default; only an explicit
+                  // "false" preference opts out. Light mode stays glass via
+                  // light-glass.css regardless of this class.
+                  if (glassMode !== "false") {
                     document.documentElement.classList.add("glass");
+                  } else {
+                    document.documentElement.classList.remove("glass");
                   }
                 } catch (e) {}
               })();

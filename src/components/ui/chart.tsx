@@ -90,7 +90,7 @@ ${colorConfig
     const color =
       itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ||
       itemConfig.color
-    return color ? `  --color-${key}: ${color};` : null
+    return color ? `  --color-${key}: ${normalizeChartColor(color)};` : null
   })
   .join("\n")}
 }
@@ -103,6 +103,15 @@ ${colorConfig
 }
 
 const ChartTooltip = RechartsPrimitive.Tooltip
+
+/**
+ * Our design tokens are already complete color values (oklch / hex), so a
+ * legacy `hsl(var(--token))` wrapper produces an invalid color. Unwrap it to
+ * the bare CSS variable so charts follow the theme in light and dark.
+ */
+function normalizeChartColor(color: string) {
+  return color.replace(/hsl\(\s*(var\([^)]*\))\s*\)/g, "$1")
+}
 
 function ChartTooltipContent({
   active,
@@ -174,7 +183,7 @@ function ChartTooltipContent({
     <div
       data-glass="chart-tooltip"
       className={cn(
-        "border-border/50 bg-background grid min-w-[8rem] items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs shadow-xl",
+        "glass-panel border-border/50 bg-background grid min-w-[8rem] items-start gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs shadow-xl",
         className
       )}
     >

@@ -22,12 +22,14 @@ import { useUsers } from "@/hooks/useUsers";
 import { usePermissions } from "@/context/PermissionsContext";
 import { LeadSchema, Lead, Invoice, Receipt, LeadFollowUp } from "@/lib/schemas";
 import { z } from "zod";
-import { ArrowLeft, Loader2, Save, MessageSquarePlus, CalendarDays, Clock, CheckCircle2, XCircle, FileText, Pencil, Plus, Phone } from "lucide-react";
+import { ArrowLeft, Loader2, Save, MessageSquarePlus, CalendarDays, Clock, CheckCircle2, XCircle, FileText, Plus, Phone, UserRound, Inbox } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeader, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import {
     Form,
     FormControl,
@@ -245,16 +247,43 @@ export default function EditLeadPage({ params }: { params: Promise<{ id: string 
 
     if (isLoadingLead || isLoadingCategories || isLoadingSources || isLoadingCountries || isLoadingQualifications || isLoadingFollowUps) {
         return (
-            <div className="flex justify-center items-center h-[60vh]">
-                <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
+            <div className="space-y-8 max-w-4xl mx-auto pb-12">
+                <div className="flex items-center gap-4">
+                    <Skeleton className="size-10 rounded-xl" />
+                    <div className="space-y-2">
+                        <Skeleton className="h-7 w-56" />
+                        <Skeleton className="h-4 w-72" />
+                    </div>
+                </div>
+                {[0, 1].map((i) => (
+                    <Card key={i}>
+                        <CardHeader className="space-y-2">
+                            <Skeleton className="h-5 w-40" />
+                            <Skeleton className="h-4 w-64" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {Array.from({ length: 6 }).map((_, j) => (
+                                    <div key={j} className="space-y-2">
+                                        <Skeleton className="h-4 w-24" />
+                                        <Skeleton className="h-9 w-full" />
+                                    </div>
+                                ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+                ))}
             </div>
         );
     }
 
     if (!lead) {
         return (
-            <div className="text-center py-12">
-                <p className="text-zinc-500">Lead not found</p>
+            <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
+                <div data-glass="inset" className="glass-subtle flex size-12 items-center justify-center rounded-full border">
+                    <Inbox className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                </div>
+                <p className="text-muted-foreground">Lead not found</p>
                 <Button variant="link" asChild><Link href="/dashboard/leads">Back to Leads</Link></Button>
             </div>
         );
@@ -262,23 +291,24 @@ export default function EditLeadPage({ params }: { params: Promise<{ id: string 
 
     return (
         <div className="space-y-8 max-w-4xl mx-auto pb-12">
-            <div className="flex items-center gap-4">
-                <Button variant="outline" size="icon" asChild>
-                    <Link href="/dashboard/leads">
-                        <ArrowLeft className="h-4 w-4" />
-                    </Link>
-                </Button>
-                <div>
-                    <h2 className="text-2xl font-bold tracking-tight">
-                        {lead.first_name} {lead.last_name}
-                    </h2>
-                    <p className="text-zinc-500">View and edit lead details, comments, and appointments.</p>
-                </div>
-            </div>
+            <PageHeader
+                icon={UserRound}
+                title={`${lead.first_name} ${lead.last_name}`}
+                description="View and edit lead details, comments, and appointments."
+                actions={
+                    <Button variant="outline" size="icon" asChild>
+                        <Link href="/dashboard/leads" aria-label="Back to leads">
+                            <ArrowLeft className="h-4 w-4" />
+                        </Link>
+                    </Button>
+                }
+            />
 
             {/* Main Lead Form */}
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <Stagger className="space-y-6" stagger={0.06}>
+                    <StaggerItem>
                     <Card>
                         <CardHeader>
                             <CardTitle>Lead Details</CardTitle>
@@ -446,7 +476,9 @@ export default function EditLeadPage({ params }: { params: Promise<{ id: string 
                             </div>
                         </CardContent>
                     </Card>
+                    </StaggerItem>
 
+                    <StaggerItem>
                     <Card>
                         <CardHeader>
                             <CardTitle>Address</CardTitle>
@@ -535,8 +567,10 @@ export default function EditLeadPage({ params }: { params: Promise<{ id: string 
                             </div>
                         </CardContent>
                     </Card>
+                    </StaggerItem>
+                    </Stagger>
 
-                    <div className="flex justify-end">
+                    <Reveal delay={0.05} className="flex justify-end">
                         <Button type="submit" disabled={updateLead.isPending}>
                             {updateLead.isPending ? (
                                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Saving...</>
@@ -544,12 +578,12 @@ export default function EditLeadPage({ params }: { params: Promise<{ id: string 
                                 <><Save className="mr-2 h-4 w-4" />Save Changes</>
                             )}
                         </Button>
-                    </div>
+                    </Reveal>
                 </form>
             </Form>
 
-            <div className="space-y-4">
-                <Accordion data-glass="panel" type="multiple" className="w-full bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg" defaultValue={["comments", "appointments", "follow-ups"]}>
+            <Reveal className="space-y-4">
+                <Accordion data-glass="panel" type="multiple" className="glass-surface w-full border border-border rounded-lg" defaultValue={["comments", "appointments", "follow-ups"]}>
 
                     {/* Comments Accordion */}
                     <AccordionItem value="comments" className="px-6">
@@ -581,11 +615,23 @@ export default function EditLeadPage({ params }: { params: Promise<{ id: string 
 
                             <div className="space-y-4">
                                 {isLoadingComments ? (
-                                    <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-zinc-400" /></div>
+                                    <div className="space-y-3">
+                                        {[0, 1].map((i) => (
+                                            <div key={i} data-glass="inset" className="space-y-2 rounded-lg border bg-zinc-50 p-4 dark:bg-zinc-900">
+                                                <div className="flex justify-between gap-4">
+                                                    <Skeleton className="h-3 w-24" />
+                                                    <Skeleton className="h-3 w-32" />
+                                                </div>
+                                                <Skeleton className="h-4 w-full" />
+                                                <Skeleton className="h-4 w-2/3" />
+                                            </div>
+                                        ))}
+                                    </div>
                                 ) : comments.length === 0 ? (
-                                    <p data-glass="inset" className="text-sm text-zinc-500 italic py-4 text-center bg-zinc-50 dark:bg-zinc-900 rounded-md border border-dashed border-zinc-200 dark:border-zinc-800">
-                                        No comments yet.
-                                    </p>
+                                    <div data-glass="inset" className="flex flex-col items-center gap-2 rounded-md border border-dashed bg-zinc-50 py-8 text-center dark:bg-zinc-900">
+                                        <MessageSquarePlus className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                                        <p className="text-sm text-muted-foreground italic">No comments yet.</p>
+                                    </div>
                                 ) : (
                                     <div className="space-y-4">
                                         {comments.map((comment) => (
@@ -621,15 +667,27 @@ export default function EditLeadPage({ params }: { params: Promise<{ id: string 
                             </div>
 
                             {isLoadingAppointments ? (
-                                <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-zinc-400" /></div>
+                                <div className="space-y-3">
+                                    {[0, 1].map((i) => (
+                                        <div key={i} data-glass="inset" className="flex items-center gap-4 rounded-lg border bg-zinc-50 p-4 dark:bg-zinc-900">
+                                            <Skeleton className="size-5 rounded-full" />
+                                            <div className="flex-1 space-y-2">
+                                                <Skeleton className="h-4 w-40" />
+                                                <Skeleton className="h-3 w-56" />
+                                            </div>
+                                            <Skeleton className="h-5 w-16 rounded-full" />
+                                        </div>
+                                    ))}
+                                </div>
                             ) : appointments.length === 0 ? (
-                                <p data-glass="inset" className="text-sm text-zinc-500 italic py-4 text-center bg-zinc-50 dark:bg-zinc-900 rounded-md border border-dashed border-zinc-200 dark:border-zinc-800">
-                                    No appointments scheduled.
-                                </p>
+                                <div data-glass="inset" className="flex flex-col items-center gap-2 rounded-md border border-dashed bg-zinc-50 py-8 text-center dark:bg-zinc-900">
+                                    <CalendarDays className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                                    <p className="text-sm text-muted-foreground italic">No appointments scheduled.</p>
+                                </div>
                             ) : (
                                 <div className="space-y-3">
                                     {appointments.map((apt) => (
-                                        <div key={apt.id} data-glass="inset" className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg gap-4">
+                                        <div key={apt.id} data-glass="inset" className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border border-border rounded-lg gap-4">
                                             <div className="flex items-start gap-4">
                                                 <div className="mt-1">
                                                     {apt.status === 'completed' ? (
@@ -680,15 +738,27 @@ export default function EditLeadPage({ params }: { params: Promise<{ id: string 
                             </div>
 
                             {isLoadingFollowUps ? (
-                                <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-zinc-400" /></div>
+                                <div className="space-y-3">
+                                    {[0, 1].map((i) => (
+                                        <div key={i} data-glass="inset" className="flex items-center gap-4 rounded-lg border bg-zinc-50 p-4 dark:bg-zinc-900">
+                                            <Skeleton className="size-5 rounded-full" />
+                                            <div className="flex-1 space-y-2">
+                                                <Skeleton className="h-4 w-40" />
+                                                <Skeleton className="h-3 w-56" />
+                                            </div>
+                                            <Skeleton className="h-5 w-16 rounded-full" />
+                                        </div>
+                                    ))}
+                                </div>
                             ) : followUps.length === 0 ? (
-                                <p data-glass="inset" className="text-sm text-zinc-500 italic py-4 text-center bg-zinc-50 dark:bg-zinc-900 rounded-md border border-dashed border-zinc-200 dark:border-zinc-800">
-                                    No follow-ups scheduled.
-                                </p>
+                                <div data-glass="inset" className="flex flex-col items-center gap-2 rounded-md border border-dashed bg-zinc-50 py-8 text-center dark:bg-zinc-900">
+                                    <Phone className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                                    <p className="text-sm text-muted-foreground italic">No follow-ups scheduled.</p>
+                                </div>
                             ) : (
                                 <div className="space-y-3">
                                     {followUps.map((followUp) => (
-                                        <div key={followUp.id} data-glass="inset" className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg gap-4">
+                                        <div key={followUp.id} data-glass="inset" className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border border-border rounded-lg gap-4">
                                             <div className="flex items-start gap-4">
                                                 <div className="mt-1">
                                                     {followUp.status === 'closed' ? (
@@ -736,11 +806,22 @@ export default function EditLeadPage({ params }: { params: Promise<{ id: string 
                             </div>
 
                             {isLoadingInvoices ? (
-                                <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-zinc-400" /></div>
+                                <div className="space-y-3">
+                                    {[0, 1].map((i) => (
+                                        <div key={i} data-glass="inset" className="flex items-center justify-between gap-4 rounded-lg border bg-zinc-50 p-4 dark:bg-zinc-900">
+                                            <div className="flex-1 space-y-2">
+                                                <Skeleton className="h-4 w-36" />
+                                                <Skeleton className="h-3 w-48" />
+                                            </div>
+                                            <Skeleton className="h-8 w-16 rounded-md" />
+                                        </div>
+                                    ))}
+                                </div>
                             ) : !invoices || invoices.length === 0 ? (
-                                <p data-glass="inset" className="text-sm text-zinc-500 italic py-4 text-center bg-zinc-50 dark:bg-zinc-900 rounded-md border border-dashed border-zinc-200 dark:border-zinc-800">
-                                    No invoices created yet.
-                                </p>
+                                <div data-glass="inset" className="flex flex-col items-center gap-2 rounded-md border border-dashed bg-zinc-50 py-8 text-center dark:bg-zinc-900">
+                                    <FileText className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                                    <p className="text-sm text-muted-foreground italic">No invoices created yet.</p>
+                                </div>
                             ) : (
                                 <div className="space-y-4">
                                     {invoices.map((invoice) => (
@@ -763,7 +844,7 @@ export default function EditLeadPage({ params }: { params: Promise<{ id: string 
                         </AccordionContent>
                     </AccordionItem>
                 </Accordion>
-            </div>
+            </Reveal>
 
             <AddAppointmentModal
                 leadId={leadId}

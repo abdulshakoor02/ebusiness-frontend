@@ -46,6 +46,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { AnimatedNumber } from "@/components/motion";
 
 interface ImportLeadsModalProps {
     open: boolean;
@@ -241,11 +242,15 @@ export function ImportLeadsModal({ open, onOpenChange }: ImportLeadsModalProps) 
         return "bg-red-100 dark:bg-red-900/30";
     };
 
+    const PhaseIcon =
+        phase === "upload" ? Upload : phase === "mapping" ? FileSpreadsheet : CheckCircle2;
+
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-hidden flex flex-col">
                 <DialogHeader>
-                    <DialogTitle>
+                    <DialogTitle className="flex items-center gap-2">
+                        <PhaseIcon className="h-4 w-4 text-primary" aria-hidden="true" />
                         {phase === "upload" && "Import Leads"}
                         {phase === "mapping" && "Review Column Mappings"}
                         {phase === "results" && "Import Results"}
@@ -317,7 +322,7 @@ export function ImportLeadsModal({ open, onOpenChange }: ImportLeadsModalProps) 
                             mapped automatically using AI. You&apos;ll be able to review and adjust mappings before importing.
                         </p>
 
-                        <div className="flex justify-end gap-3 pt-2">
+                        <div className="flex justify-end gap-3 border-t pt-4">
                             <Button
                                 type="button"
                                 variant="outline"
@@ -398,7 +403,7 @@ export function ImportLeadsModal({ open, onOpenChange }: ImportLeadsModalProps) 
                                                 key={`${mapping.column_index}-${index}`}
                                                 data-glass="mapping-row"
                                                 data-low-confidence={isLowConfidence}
-                                                className={`flex items-center gap-3 p-2 rounded-lg border ${isLowConfidence ? 'border-yellow-300 bg-yellow-50 dark:bg-yellow-900/10' : 'border-zinc-200 dark:border-zinc-700'}`}
+                                                className={`flex items-center gap-3 p-2 rounded-lg border transition-colors ${isLowConfidence ? 'border-yellow-300 bg-yellow-50 dark:bg-yellow-900/10' : 'border-zinc-200 dark:border-zinc-700'}`}
                                             >
                                                 <div className="w-[120px] shrink-0">
                                                     <p className="text-sm font-medium truncate" title={mapping.header_name}>
@@ -546,14 +551,16 @@ export function ImportLeadsModal({ open, onOpenChange }: ImportLeadsModalProps) 
                             <>
                                 <div className="grid grid-cols-3 gap-3">
                                     <div data-glass="inset" className="rounded-lg border p-3 text-center">
-                                        <p className="text-2xl font-bold">{result.total_rows}</p>
+                                        <p className="text-2xl font-bold">
+                                            <AnimatedNumber value={result.total_rows} />
+                                        </p>
                                         <p className="text-xs text-zinc-500">Total Rows</p>
                                     </div>
                                     <div data-glass="inset" className="rounded-lg border p-3 text-center">
                                         <div className="flex items-center justify-center gap-1">
                                             <CheckCircle2 className="h-4 w-4 text-green-600" />
                                             <p className="text-2xl font-bold text-green-600">
-                                                {result.inserted}
+                                                <AnimatedNumber value={result.inserted} />
                                             </p>
                                         </div>
                                         <p className="text-xs text-zinc-500">Inserted</p>
@@ -563,7 +570,7 @@ export function ImportLeadsModal({ open, onOpenChange }: ImportLeadsModalProps) 
                                             <div className="flex items-center justify-center gap-1">
                                                 <AlertCircle className="h-4 w-4 text-orange-500" />
                                                 <p className="text-2xl font-bold text-orange-500">
-                                                    {result.skipped}
+                                                    <AnimatedNumber value={result.skipped} />
                                                 </p>
                                             </div>
                                             <p className="text-xs text-zinc-500">Skipped</p>

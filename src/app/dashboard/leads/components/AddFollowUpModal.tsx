@@ -2,7 +2,7 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateLeadFollowUp } from "@/hooks/useLeads";
-import { Loader2 } from "lucide-react";
+import { Loader2, Phone } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -92,7 +92,10 @@ export function AddFollowUpModal({ leadId, open, onOpenChange }: AddFollowUpModa
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
-                    <DialogTitle>Add Follow Up</DialogTitle>
+                    <DialogTitle className="flex items-center gap-2">
+                        <Phone className="h-4 w-4 text-primary" aria-hidden="true" />
+                        Add Follow Up
+                    </DialogTitle>
                     <DialogDescription>
                         Create a follow-up task for this lead.
                     </DialogDescription>
@@ -183,7 +186,7 @@ export function AddFollowUpModal({ leadId, open, onOpenChange }: AddFollowUpModa
                             )}
                         />
 
-                        <div className="flex justify-end gap-3 pt-4">
+                        <div className="flex justify-end gap-3 border-t pt-4">
                             <Button
                                 type="button"
                                 variant="outline"

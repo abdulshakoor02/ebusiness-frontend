@@ -4,10 +4,11 @@ import { useState, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { useCreateReceipt, useInvoice } from "@/hooks/useInvoices";
 import { formatCurrency } from "@/lib/utils";
-import { Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, ReceiptText } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
     Dialog,
     DialogContent,
@@ -91,8 +92,25 @@ export function CreateReceiptModal({ invoiceId, open, onOpenChange, onSuccess }:
                     <DialogHeader>
                         <DialogTitle>Loading...</DialogTitle>
                     </DialogHeader>
-                    <div className="flex items-center justify-center py-8">
-                        <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
+                    <div className="space-y-4 py-2">
+                        <div className="space-y-3 rounded-lg border p-4">
+                            <div className="flex justify-between gap-4">
+                                <Skeleton className="h-4 w-32" />
+                                <Skeleton className="h-4 w-20" />
+                            </div>
+                            <div className="flex justify-between gap-4">
+                                <Skeleton className="h-4 w-28" />
+                                <Skeleton className="h-4 w-20" />
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <Skeleton className="h-4 w-40" />
+                            <Skeleton className="h-9 w-full" />
+                        </div>
+                        <div className="flex justify-end gap-3 pt-2">
+                            <Skeleton className="h-9 w-20 rounded-md" />
+                            <Skeleton className="h-9 w-28 rounded-md" />
+                        </div>
                     </div>
                 </DialogContent>
             </Dialog>
@@ -106,6 +124,7 @@ export function CreateReceiptModal({ invoiceId, open, onOpenChange, onSuccess }:
             <DialogContent className="sm:max-w-[450px]">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-3">
+                        <ReceiptText className="h-4 w-4 text-primary" aria-hidden="true" />
                         Record Payment - Invoice #{invoice.invoice_number}
                     </DialogTitle>
                     <DialogDescription>
@@ -115,6 +134,7 @@ export function CreateReceiptModal({ invoiceId, open, onOpenChange, onSuccess }:
 
                 {isFullyPaid ? (
                     <div className="py-6 text-center">
+                        <CheckCircle2 className="mx-auto mb-2 h-6 w-6 text-emerald-500" aria-hidden="true" />
                         <Badge variant="secondary" className="mb-2">Fully Paid</Badge>
                         <p className="text-zinc-500">This invoice is already fully paid.</p>
                     </div>
@@ -193,7 +213,7 @@ export function CreateReceiptModal({ invoiceId, open, onOpenChange, onSuccess }:
                             />
                         </div>
 
-                        <div className="flex justify-end gap-3 pt-4">
+                        <div className="flex justify-end gap-3 border-t pt-4">
                             <Button
                                 type="button"
                                 variant="outline"

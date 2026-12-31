@@ -7,10 +7,11 @@ import { z } from "zod";
 import { useCurrentTenant, useUpdateCurrentTenant } from "@/hooks/useTenant";
 import { useFileUpload } from "@/hooks/useFileUpload";
 import { resolveFileUrl } from "@/lib/file-url";
-import { Loader2, Upload, X } from "lucide-react";
+import { Building2, Loader2, Upload, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     Form,
@@ -20,6 +21,7 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form";
+import { PageHeader, Stagger, StaggerItem } from "@/components/motion";
 
 const companyInfoSchema = z.object({
     name: z.string().min(1, "Company name is required"),
@@ -176,21 +178,40 @@ export default function CompanyInfoPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center min-h-[400px]">
-                <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
+            <div className="space-y-6 max-w-4xl mx-auto">
+                <PageHeader
+                    icon={Building2}
+                    title="Company Information"
+                    description="View and update your company details."
+                />
+                <div className="space-y-6">
+                    {Array.from({ length: 3 }).map((_, index) => (
+                        <div key={index} className="glass-surface space-y-4 rounded-2xl border p-6">
+                            <Skeleton className="h-5 w-40" />
+                            <Skeleton className="h-4 w-64 max-w-full" />
+                            <div className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-2">
+                                <Skeleton className="h-10 w-full" />
+                                <Skeleton className="h-10 w-full" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
         );
     }
 
     return (
         <div className="space-y-6 max-w-4xl mx-auto">
-            <div>
-                <h2 className="text-2xl font-bold tracking-tight">Company Information</h2>
-                <p className="text-zinc-500">View and update your company details.</p>
-            </div>
+            <PageHeader
+                icon={Building2}
+                title="Company Information"
+                description="View and update your company details."
+            />
 
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <Stagger stagger={0.06} className="space-y-6">
+                    <StaggerItem>
                     <Card>
                         <CardHeader>
                             <CardTitle>Basic Information</CardTitle>
@@ -227,7 +248,9 @@ export default function CompanyInfoPage() {
                             </div>
                         </CardContent>
                     </Card>
+                    </StaggerItem>
 
+                    <StaggerItem>
                     <Card>
                         <CardHeader>
                             <CardTitle>Logo & Stamp</CardTitle>
@@ -247,7 +270,7 @@ export default function CompanyInfoPage() {
                                     />
                                     {logoPreview ? (
                                         <div className="space-y-2">
-                                            <div className="relative w-32 h-32 border rounded-md overflow-hidden group">
+                                            <div className="relative w-32 h-32 glass-subtle border rounded-xl overflow-hidden group">
                                                 <img
                                                     src={logoPreview}
                                                     alt="Logo preview"
@@ -270,7 +293,7 @@ export default function CompanyInfoPage() {
                                             </div>
                                             <label
                                                 htmlFor="logo-upload-company"
-                                                className="block text-sm text-blue-600 hover:text-blue-700 cursor-pointer"
+                                                className="block text-sm text-primary hover:text-primary/80 cursor-pointer transition-colors"
                                             >
                                                 Click to replace image
                                             </label>
@@ -279,11 +302,11 @@ export default function CompanyInfoPage() {
                                         <label
                                             htmlFor="logo-upload-company"
                                             data-glass="upload"
-                                            className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-md cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
+                                            className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-accent/40 transition-colors"
                                         >
-                                            <Upload className="w-8 h-8 text-zinc-400 mb-2" />
-                                            <span className="text-sm text-zinc-500">Click to upload</span>
-                                            <span className="text-xs text-zinc-400">PNG, JPG, SVG (max 5MB)</span>
+                                            <Upload className="w-8 h-8 text-muted-foreground mb-2" />
+                                            <span className="text-sm text-muted-foreground">Click to upload</span>
+                                            <span className="text-xs text-muted-foreground/80">PNG, JPG, SVG (max 5MB)</span>
                                         </label>
                                     )}
                                 </div>
@@ -300,7 +323,7 @@ export default function CompanyInfoPage() {
                                     />
                                     {stampPreview ? (
                                         <div className="space-y-2">
-                                            <div className="relative w-32 h-32 border rounded-md overflow-hidden group">
+                                            <div className="relative w-32 h-32 glass-subtle border rounded-xl overflow-hidden group">
                                                 <img
                                                     src={stampPreview}
                                                     alt="Stamp preview"
@@ -323,7 +346,7 @@ export default function CompanyInfoPage() {
                                             </div>
                                             <label
                                                 htmlFor="stamp-upload-company"
-                                                className="block text-sm text-blue-600 hover:text-blue-700 cursor-pointer"
+                                                className="block text-sm text-primary hover:text-primary/80 cursor-pointer transition-colors"
                                             >
                                                 Click to replace image
                                             </label>
@@ -332,18 +355,20 @@ export default function CompanyInfoPage() {
                                         <label
                                             htmlFor="stamp-upload-company"
                                             data-glass="upload"
-                                            className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-md cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
+                                            className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-accent/40 transition-colors"
                                         >
-                                            <Upload className="w-8 h-8 text-zinc-400 mb-2" />
-                                            <span className="text-sm text-zinc-500">Click to upload</span>
-                                            <span className="text-xs text-zinc-400">PNG, JPG, SVG (max 5MB)</span>
+                                            <Upload className="w-8 h-8 text-muted-foreground mb-2" />
+                                            <span className="text-sm text-muted-foreground">Click to upload</span>
+                                            <span className="text-xs text-muted-foreground/80">PNG, JPG, SVG (max 5MB)</span>
                                         </label>
                                     )}
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
+                    </StaggerItem>
 
+                    <StaggerItem>
                     <Card>
                         <CardHeader>
                             <CardTitle>Address</CardTitle>
@@ -432,7 +457,9 @@ export default function CompanyInfoPage() {
                             </div>
                         </CardContent>
                     </Card>
+                    </StaggerItem>
 
+                    <StaggerItem>
                     <div className="flex justify-end gap-4">
                         <Button type="submit" disabled={isPending}>
                             {isPending ? (
@@ -445,6 +472,8 @@ export default function CompanyInfoPage() {
                             )}
                         </Button>
                     </div>
+                    </StaggerItem>
+                    </Stagger>
                 </form>
             </Form>
         </div>

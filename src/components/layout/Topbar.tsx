@@ -41,18 +41,18 @@ export function Topbar() {
 
   return (
     <header className="sticky top-0 z-10 flex h-16 w-full items-center justify-between border-b border-border bg-background topbar-glass px-4 lg:px-6 transition-all duration-300">
-      <div className="flex items-center gap-4">
-        <SidebarTrigger className="-ml-2 transition-opacity hover:opacity-70 duration-200" />
-        <div className="hidden sm:block">
+      <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+        <SidebarTrigger className="-ml-2 h-8 w-8 rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-accent/60 hover:text-foreground" />
+        <div className="hidden min-w-0 sm:block">
           <Breadcrumb>
-            <BreadcrumbList>
+            <BreadcrumbList className="text-[13px]">
               {breadcrumbItems.map((item, index) => (
                 <React.Fragment key={item.href}>
                   <BreadcrumbItem>
                     {item.isLast ? (
-                      <BreadcrumbPage>{item.label}</BreadcrumbPage>
+                      <BreadcrumbPage className="font-medium text-foreground">{item.label}</BreadcrumbPage>
                     ) : (
-                      <BreadcrumbLink href={item.href} className="transition-colors hover:text-foreground duration-200">{item.label}</BreadcrumbLink>
+                      <BreadcrumbLink href={item.href} className="text-muted-foreground transition-colors hover:text-foreground duration-200">{item.label}</BreadcrumbLink>
                     )}
                   </BreadcrumbItem>
                   {!item.isLast && <BreadcrumbSeparator />}
@@ -63,21 +63,24 @@ export function Topbar() {
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <ThemeToggle />
         <DropdownMenu>
-          <DropdownMenuTrigger className="outline-none" suppressHydrationWarning>
-            <Avatar className="h-8 w-8 cursor-pointer border border-border transition-all hover:opacity-80 hover:scale-105 duration-200">
+          <DropdownMenuTrigger
+            className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            suppressHydrationWarning
+          >
+            <Avatar className="h-8 w-8 cursor-pointer border border-border/80 shadow-sm ring-1 ring-background/60 transition-[opacity,box-shadow,transform] hover:opacity-90 hover:shadow-md motion-safe:hover:scale-105 duration-200">
               <AvatarImage src="" />
-              <AvatarFallback className="bg-muted text-sm font-medium">
+              <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
                 {session?.user?.name?.charAt(0) || "U"}
               </AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel className="flex flex-col">
-              <span>{session?.user?.name || "User"}</span>
-              <span className="text-xs text-muted-foreground font-normal">{session?.user?.email || "No email"}</span>
+          <DropdownMenuContent align="end" className="w-60">
+            <DropdownMenuLabel className="flex flex-col gap-0.5 py-2">
+              <span className="text-sm font-medium">{session?.user?.name || "User"}</span>
+              <span className="text-xs text-muted-foreground font-normal truncate">{session?.user?.email || "No email"}</span>
               <span className="text-xs text-blue-500 font-medium mt-1 uppercase tracking-wider">{session?.user?.role || "GUEST"}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />

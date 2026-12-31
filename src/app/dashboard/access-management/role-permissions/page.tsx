@@ -3,10 +3,12 @@
 import { useState, useEffect } from "react";
 import { useRolePermissions, useBulkUpdateRolePermissions, useRoleInheritances, useRoles, useAvailableRules } from "@/hooks/usePermissions";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2, ShieldAlert, Save } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AnimatedNumber, Reveal } from "@/components/motion";
 
 export default function RolePermissionsPage() {
     const rolesQuery = useRoles();
@@ -111,13 +113,20 @@ export default function RolePermissionsPage() {
         });
     };
 
+    const assignedCount = Object.values(localPermissions).filter(Boolean).length;
+
     return (
         <Tabs data-glass="role-editor" defaultValue={selectedRole} onValueChange={setSelectedRole} className="w-full flex flex-col md:flex-row gap-6">
             {/* Left Side: Role Selection */}
-            <div className="md:w-64 shrink-0">
+            <Reveal y={10} className="md:w-64 shrink-0">
                 <Card>
                     <CardHeader className="py-4">
-                        <CardTitle className="text-sm font-medium text-zinc-500">System Roles</CardTitle>
+                        <div className="flex items-center justify-between gap-2">
+                            <CardTitle className="text-sm font-medium text-muted-foreground">System Roles</CardTitle>
+                            <span className="glass-pill inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                                <AnimatedNumber value={roles.length} ariaLabel={`${roles.length} roles`} />
+                            </span>
+                        </div>
                     </CardHeader>
                     <CardContent className="p-0 border-t">
                         <TabsList data-glass="role-list" className="flex flex-col h-auto bg-transparent border-0 p-2 space-y-1 items-stretch">
@@ -125,7 +134,7 @@ export default function RolePermissionsPage() {
                                 <TabsTrigger
                                     key={role}
                                     value={role}
-                                    className="justify-start px-4 py-2 font-medium capitalize data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-500/10 dark:data-[state=active]:text-indigo-400"
+                                    className="justify-start px-4 py-2 font-medium capitalize transition-colors data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:bg-indigo-500/10 dark:data-[state=active]:text-indigo-400"
                                 >
                                     <ShieldAlert className="mr-2 h-4 w-4 opacity-50" />
                                     {role}
@@ -138,11 +147,14 @@ export default function RolePermissionsPage() {
                 {/* Simple Inheritances view underneath roles */}
                 <Card className="mt-6">
                     <CardHeader className="py-4">
-                        <CardTitle className="text-sm font-medium text-zinc-500">Inheritances</CardTitle>
+                        <CardTitle className="text-sm font-medium text-muted-foreground">Inheritances</CardTitle>
                     </CardHeader>
                     <CardContent className="px-4 pb-4">
                         {inheritancesQuery.isLoading ? (
-                            <div className="text-xs text-zinc-500">Loading...</div>
+                            <div className="space-y-2">
+                                <Skeleton className="h-3 w-2/3" />
+                                <Skeleton className="h-3 w-1/2" />
+                            </div>
                         ) : inheritancesQuery.data?.length ? (
                             <ul className="space-y-2">
                                 {inheritancesQuery.data.map((inh, idx) => {
@@ -153,21 +165,21 @@ export default function RolePermissionsPage() {
                                     return (
                                         <li key={idx} className="text-xs flex items-center gap-2">
                                             <span className="font-semibold capitalize">{child}</span>
-                                            <span className="text-zinc-400">&rarr;</span>
-                                            <span className="bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded capitalize">{parent}</span>
+                                            <span className="text-muted-foreground/70">&rarr;</span>
+                                            <span className="glass-pill px-1.5 py-0.5 rounded capitalize border">{parent}</span>
                                         </li>
                                     )
                                 })}
                             </ul>
                         ) : (
-                            <div className="text-xs text-zinc-500">No inheritances configured.</div>
+                            <div className="text-xs text-muted-foreground">No inheritances configured.</div>
                         )}
                     </CardContent>
                 </Card>
-            </div>
+            </Reveal>
 
             {/* Right Side: Role Permissions Editor */}
-            <div className="flex-1">
+            <Reveal y={10} delay={0.06} className="flex-1">
                 {roles.map((role) => (
                     <TabsContent key={role} value={role} className="mt-0">
                         <Card>
@@ -178,24 +190,41 @@ export default function RolePermissionsPage() {
                                         Turn features on or off for users assigned the <span className="font-semibold">{role}</span> role.
                                     </CardDescription>
                                 </div>
-                                <Button
-                                    onClick={handleSave}
-                                    disabled={!hasChanges || bulkUpdateMutation.isPending}
-                                    className="transition-all"
-                                >
-                                    {bulkUpdateMutation.isPending ? (
-                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    ) : (
-                                        <Save className="mr-2 h-4 w-4" />
-                                    )}
-                                    Save Changes
-                                </Button>
+                                <div className="flex items-center gap-3">
+                                    <span className="glass-pill hidden sm:inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">
+                                        <AnimatedNumber
+                                            value={assignedCount}
+                                            ariaLabel={`${assignedCount} permissions enabled`}
+                                        />
+                                        <span>enabled</span>
+                                    </span>
+                                    <Button
+                                        onClick={handleSave}
+                                        disabled={!hasChanges || bulkUpdateMutation.isPending}
+                                        className="transition-all"
+                                    >
+                                        {bulkUpdateMutation.isPending ? (
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        ) : (
+                                            <Save className="mr-2 h-4 w-4" />
+                                        )}
+                                        Save Changes
+                                    </Button>
+                                </div>
                             </CardHeader>
 
                             <CardContent className="p-0">
                                 {rolePermissionsQuery.isLoading || availableRulesQuery.isLoading ? (
-                                    <div className="p-12 flex justify-center items-center">
-                                        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-6">
+                                        {Array.from({ length: 6 }).map((_, index) => (
+                                            <div key={index} className="glass-subtle flex items-center justify-between gap-4 rounded-lg border p-4">
+                                                <div className="space-y-2">
+                                                    <Skeleton className="h-4 w-32" />
+                                                    <Skeleton className="h-3 w-48 max-w-full" />
+                                                </div>
+                                                <Skeleton className="h-5 w-9 rounded-full" />
+                                            </div>
+                                        ))}
                                     </div>
                                 ) : availableRulesQuery.isError ? (
                                     <div className="p-12 text-center text-red-500">Failed to load available rules.</div>
@@ -205,14 +234,21 @@ export default function RolePermissionsPage() {
                                         const displayData = availableRulesQuery.data?.resources || [];
                                         
                                         if (displayData.length === 0) {
-                                            return <div className="p-12 text-center text-zinc-500">No permissions found.</div>;
+                                            return (
+                                                <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+                                                    <span className="glass-pill flex size-12 items-center justify-center rounded-2xl border text-muted-foreground">
+                                                        <ShieldAlert className="h-6 w-6" />
+                                                    </span>
+                                                    <p className="text-muted-foreground">No permissions found.</p>
+                                                </div>
+                                            );
                                         }
 
                                         return (
-                                            <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                                            <div className="divide-y divide-border">
                                                 {displayData.map((group) => (
                                                     <div key={group.resource} className="p-6">
-                                                        <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-4">{group.label}</h3>
+                                                        <h3 className="text-base font-semibold text-foreground mb-4">{group.label}</h3>
                                                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                                             {group.rules.map((rule) => {
                                                                 const key = `${rule.path}_${rule.method}_${rule.resource}_${rule.action}`;
@@ -224,19 +260,19 @@ export default function RolePermissionsPage() {
                                                                         data-assigned={isAssigned}
                                                                         className={`flex items-start justify-between p-4 rounded-lg border transition-colors ${isAssigned
                                                                             ? "bg-indigo-50/50 border-indigo-100 dark:bg-indigo-500/5 dark:border-indigo-500/20"
-                                                                            : "bg-zinc-50/50 border-zinc-200 dark:bg-zinc-900/50 dark:border-zinc-800"
+                                                                            : "bg-muted/40 border-border"
                                                                             }`}
                                                                     >
                                                                         <div className="space-y-0.5 pr-4">
-                                                                            <label className={`text-sm font-medium cursor-pointer ${isAssigned ? "text-indigo-900 dark:text-indigo-200" : "text-zinc-700 dark:text-zinc-300"}`}>
+                                                                            <label className={`text-sm font-medium cursor-pointer ${isAssigned ? "text-indigo-900 dark:text-indigo-200" : "text-foreground/80"}`}>
                                                                                 {rule.action_label}
                                                                             </label>
                                                                             {rule.description && (
-                                                                                <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                                                                                <p className="text-xs text-muted-foreground line-clamp-2">
                                                                                     {rule.description}
                                                                                 </p>
                                                                             )}
-                                                                            <code className="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono mt-1 block">
+                                                                            <code className="text-[10px] text-muted-foreground/80 font-mono mt-1 block">
                                                                                 {rule.action}:{rule.resource}
                                                                             </code>
                                                                         </div>
@@ -259,7 +295,7 @@ export default function RolePermissionsPage() {
                         </Card>
                     </TabsContent>
                 ))}
-            </div>
+            </Reveal>
         </Tabs>
     );
 }
